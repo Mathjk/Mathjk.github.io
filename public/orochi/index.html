@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f8f7f8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-xB+fMhDBbQPmb3axN41URLtJ1qX5IM4njoU+X7HUQlE='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-K1T7e7fozZb75Jpjkm5fm13eNgr1nLJGMJlRZa4WSR8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>八岐大蛇 V2 · 鼠标电量检测</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%2329252d'/%3E%3Cg fill='none' stroke='%23ffb5cb' stroke-width='3.3'%3E%3Crect x='13' y='8' rx='11' width='22' height='32'/%3E%3Cpath d='M24 15v7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -36,15 +36,15 @@ header{height:106px}
 .textbtn{padding:8px 5px}
 .box{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 4px 12px #24172e03,0 12px 36px #24172e05}
 .hero{display:grid;grid-template-columns:43% 1fr;overflow:hidden}
-.preview{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 38% 19%,#fff2f4,#fbe1e8 55%,#f6ceda 110%)}
-.preview:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#bb718839 .85px,transparent .95px);background-position:center;background-size:18px 18px;z-index:-2}
+.preview{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 37% 42%,#fff9fa9c,transparent 70%),linear-gradient(155deg,#ffe8ee 3%,#f9e1ee 46%,#d8e8fc 97%)}
+.preview:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#a674a936 .85px,transparent .95px);background-position:center;background-size:18px 18px;z-index:-2}
 .orbit{position:absolute;width:87%;aspect-ratio:1;border:1px solid #ffffffa6;border-radius:50%;box-shadow:0 0 0 42px #ffffff14,0 0 0 43px #ffffff62;z-index:-1}
 .orbit:after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffffcc}
-.model{height:86%;width:94%;max-height:388px;position:absolute;overflow:visible;filter:drop-shadow(4px 16px 15px #8d3a5033) drop-shadow(3px 5px 3px #94446024);transition:transform .5s}
-.label,.serial{position:absolute;bottom:21px;font:12px var(--mono);color:#835262}
+.model{height:86%;width:94%;max-height:396px;position:absolute;overflow:visible;filter:drop-shadow(4px 16px 15px #714c8738) drop-shadow(3px 5px 3px #80517925)}
+.label,.serial{position:absolute;bottom:21px;font:12px var(--mono);color:#6d526d}
 .label{gap:7px;left:25px}
 .serial{right:25px;letter-spacing:.05em}
-.label:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#f5a4ba;border:1px solid #cd839b;box-shadow:0 0 0 2px #fff8}
+.label:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:linear-gradient(150deg,#ffa4c2 18%,#a5c6f9);border:1px solid #bd8bae;box-shadow:0 0 0 2px #fff9}
 .content{padding:45px 46px 33px;min-width:0}
 h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;font-weight:690;letter-spacing:-1.1px}
 .status{font-size:13px;line-height:1.6;color:#65606b;background:#f3f2f5;border-radius:30px;gap:7px;white-space:nowrap;padding:5px 11px}
@@ -54,7 +54,14 @@ h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;font-weight:690;letter-spac
 .status[data-tone=busy]{color:var(--pink);background:#fce9f0}
 .status[data-tone=busy]:before{animation:blink 1s linear infinite alternate}
 .subtitle{color:var(--sub);margin-top:7px;font-size:14px}
-.readout{margin:31px 0 29px}
+.modes{margin-top:18px;display:flex;gap:4px;background:#f4f3f6;border-radius:12px;padding:4px}
+.modes button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;color:#6b6570;padding:7px 4px;border-radius:9px}
+.modes button .icon{width:17px;height:17px}
+.modes button[aria-pressed=true]{color:#302532;background:white;box-shadow:0 1px 4px #27133117;font-weight:620}
+.modes button[aria-pressed=true] .icon{color:#b63963}
+.modes button:enabled:hover{color:var(--pink)}
+.modes button:disabled{opacity:.7}
+.readout{margin:22px 0 25px}
 .level{display:flex;align-items:baseline;gap:5px;font-size:76px;line-height:1;font-weight:630;letter-spacing:-4px;font-variant-numeric:tabular-nums;min-height:1em}
 .level:has(#percent:empty){align-items:center}
 #percent:empty{width:88px;height:1em;display:inline-block;background:linear-gradient(90deg,#39333c 0 43%,transparent 43% 57%,#39333c 57% 100%) center/100% 9px no-repeat}
@@ -122,7 +129,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
   .brand{font-size:17px;gap:9px}.brandmark{width:33px;height:33px;border-radius:10px}
   .brandmark .icon{width:23px}.tag{display:none}
   .hero{display:block}.box{border-radius:19px}
-  .preview{height:clamp(183px,53vw,233px)}.model{height:99%;transform:rotate(10deg)}
+  .preview{height:clamp(183px,53vw,233px)}.model{height:99%;transform:rotate(5deg)}
   .orbit{width:58%}.label,.serial{font-size:10px;bottom:14px}.label{left:16px}.serial{right:16px}
   .content{padding:23px 22px 17px}h1{font-size:26px}.status{font-size:12px;padding:4px 10px}
   .subtitle,.hint{font-size:13px}.subtitle{margin-top:4px}.hint{margin-top:11px}
@@ -136,6 +143,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
   footer{font-size:12px;margin-top:16px}footer a{font-size:12px}
 }
 @media(max-width:380px){.content,.diagnostics{padding-left:15px;padding-right:15px}h1{font-size:22px}.textbtn{font-size:13px}.row{gap:6px}.secondary{padding:0 10px}.primary{font-size:14px;gap:6px}.serial{right:10px}.label{left:10px}footer{gap:6px;padding:0}footer span{gap:3px}}
+@media(max-width:720px){.modes{margin-top:14px}.modes button{font-size:13px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -143,6 +151,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
   <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5.25" y="2" width="13.5" height="20" rx="6.75"/><path d="M12 6v4"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M6 7 17.5 17 12 22V2l5.5 5L6 17"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.1.8-1.7 1.1-1.7 2.2M12 17h.01"/></symbol>
   <symbol id="i-plug" viewBox="0 0 24 24"><path d="m14 7 4-4m-1 7 4-4M10 5l9 9M11 6l-5 5a5 5 0 0 0 7 7l5-5M6 18l-4 4"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4L3 9m0-5v5h5M4 14a8.2 8.2 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
@@ -159,7 +168,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 </svg>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">WebHID</span></div>
+  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.1</span></div>
   <button class="textbtn" id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>使用帮助</button>
 </header>
 <main>
@@ -168,49 +177,161 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
     <div class="orbit"></div>
     <svg class="model" viewBox="0 0 380 400" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="rim" x2="1" y2=".75"><stop stop-color="#fdced8"/><stop offset=".44" stop-color="#dc8198"/><stop offset="1" stop-color="#a9556f"/></linearGradient>
-        <radialGradient id="shell" cx=".39" cy=".34" r=".69" gradientTransform="translate(0 -.05) scale(1 1.14)">
-          <stop stop-color="#ffd1dc"/><stop offset=".54" stop-color="#ffbbce"/><stop offset=".8" stop-color="#fba4bd"/><stop offset=".94" stop-color="#ee91aa"/><stop offset="1" stop-color="#da7991"/>
-        </radialGradient>
-        <linearGradient id="gloss" x1="0" y1=".15" x2="1" y2=".25">
-          <stop stop-color="#fff" stop-opacity=".82"/><stop offset=".08" stop-color="#fff" stop-opacity=".2"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-color="#eb7da6" stop-opacity=".18"/><stop offset="1" stop-color="#b0375d" stop-opacity=".25"/>
+        <path id="kt-body" d="M172 28Q176 28 175 39H205Q204 28 208 28C228 37 249 40 261 53C276 70 290 123 295 174C302 246 284 319 244 349C229 361 211 366 190 366C168 366 148 361 132 346C93 312 80 244 84 178C87 127 103 73 117 56C127 44 153 39 172 28Z"/>
+        <clipPath id="kt-clip"><use href="#kt-body"/></clipPath>
+        <linearGradient id="kt-wall" x2="0" y2="1">
+          <stop stop-color="#b93961"/><stop offset=".36" stop-color="#e67192"/><stop offset=".78" stop-color="#b56e97"/><stop offset="1" stop-color="#965579"/>
         </linearGradient>
-        <linearGradient id="wheel" x2="1" y2="0"><stop stop-color="#ddd6d9"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#fcf7fa"/><stop offset=".8" stop-color="#e6dee2"/><stop offset="1" stop-color="#c2aab4"/></linearGradient>
-        <linearGradient id="groove" x2="0" y2="1"><stop stop-color="#9e4a65"/><stop offset=".6" stop-color="#d57b94"/><stop offset="1" stop-color="#ed99af"/></linearGradient>
-        <linearGradient id="tip" x2="0" y2="1"><stop stop-color="#ffdae5"/><stop offset="1" stop-color="#f5a1b9"/></linearGradient>
-        <pattern id="tread" width="8" height="5.7" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="#8f7480" stroke-opacity=".49" stroke-width="1.3"/><path d="M0 2.4h8" stroke="white" stroke-opacity=".95"/></pattern>
-        <path id="shape" d="M190 33 C212 33 238 34 252 45 C270 60 271 95 278 136 C285 174 296 203 295 242 C294 303 254 364 190 364 C126 364 86 303 85 242 C84 203 97 164 102 136 C109 95 110 60 128 45 C142 34 168 33 190 33Z"/>
-      </defs>
-      <g transform="rotate(16 190 198)">
-        <use href="#shape" fill="url(#rim)" stroke="#c4788e" stroke-width="2" transform="translate(0 5)"/>
-        <path d="M99 127q-9 23-10 41l14 1 9-40zM88 175q-6 23-5 44l15 1 6-44z" fill="#c36a83" stroke="#b86480" stroke-width="2"/>
-        <path d="M100 125q-9 23-10 41l14 1 9-40zM89 173q-6 23-5 44l15 1 6-44z" fill="#ffeff4" stroke="#fff6f7" stroke-width="1.3"/>
-        <use href="#shape" fill="url(#shell)" stroke="#ea9bb1" stroke-width="1.8"/>
-        <use href="#shape" fill="url(#gloss)"/>
-        <path d="M87 237c8 57 39 113 103 116s94-57 103-116c2 55-38 127-103 127S85 303 87 237" fill="#bc617f" opacity=".13"/>
-        <path d="M94 206q9-51 18-113c5-40 14-56 62-57M207 36q46 0 54 31" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".58"/>
-        <path d="M189 33v113" stroke="#b8627c" stroke-width="2"/>
-        <path d="M191 34v109" stroke="#ffe8ed" stroke-width="1.2"/>
-        <path d="M170 34q3 45 3 75c0 20 6 31 17 37 11-6 17-17 17-37q0-30 3-75" fill="url(#groove)" stroke="#d78499" stroke-width="1.5"/>
-        <path d="M174 35h32l-3 72c-1 20-4 29-13 34-9-5-12-14-13-34Z" fill="#ee9ab3"/>
-        <rect x="176.5" y="51" width="27" height="72" rx="13.5" fill="#78465b"/>
-        <rect x="179" y="53" width="22" height="67" rx="10" fill="url(#wheel)"/>
-        <rect x="180" y="55" width="20" height="63" rx="8" fill="url(#tread)"/>
-        <path d="M190 147v14" stroke="#e394ac" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="190" cy="154" r="2.2" fill="#bd7589"/>
-        <rect x="180.5" y="167" width="19" height="30" rx="9.5" fill="#c8708b" stroke="#ffaebe" stroke-width="2"/>
-        <rect x="182" y="168" width="16" height="26" rx="8" fill="url(#tip)" stroke="#ffd0dd" stroke-width=".9"/>
-        <g transform="translate(190 274)" stroke="#cf7694" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".68">
-          <path id="swirl" d="M-5-7c-10-3-12-17-2-17 8 0 0 13 7 14 9 1 1-19 11-16m-8 24 8-10m-11 6 5 6"/>
-          <use href="#swirl" transform="rotate(120)"/><use href="#swirl" transform="rotate(240)"/>
+        <linearGradient id="kt-shell" gradientUnits="userSpaceOnUse" x1="190" y1="28" x2="190" y2="366">
+          <stop stop-color="#ffabbc"/><stop offset=".22" stop-color="#ffb3c8"/><stop offset=".36" stop-color="#fbb9ce"/><stop offset=".51" stop-color="#e8c6e0"/><stop offset=".67" stop-color="#c3d4f0"/><stop offset=".9" stop-color="#b7d6ed"/><stop offset="1" stop-color="#9db6d7"/>
+        </linearGradient>
+        <radialGradient id="kt-spec" cx=".44" cy=".42" r=".56" gradientTransform="translate(0 -.14) scale(1 1.32)">
+          <stop stop-color="white" stop-opacity=".21"/><stop offset=".59" stop-color="white" stop-opacity=".02"/><stop offset=".83" stop-color="#7c426c" stop-opacity=".06"/><stop offset=".95" stop-color="#713855" stop-opacity=".17"/><stop offset="1" stop-color="#582a49" stop-opacity=".26"/>
+        </radialGradient>
+        <linearGradient id="kt-luster" gradientUnits="userSpaceOnUse" x1="83" y1="180" x2="297" y2="180">
+          <stop stop-color="#fff" stop-opacity=".75"/><stop offset=".06" stop-color="#fff" stop-opacity=".27"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset=".94" stop-color="#9f5698" stop-opacity=".06"/><stop offset="1" stop-color="#77407b" stop-opacity=".2"/>
+        </linearGradient>
+        <linearGradient id="kt-cat" x1=".15" y1="0" x2=".7" y2="1">
+          <stop stop-color="#b39acb"/><stop offset=".42" stop-color="#c5a3d3"/><stop offset=".68" stop-color="#aa8abd"/><stop offset="1" stop-color="#9f90c8"/>
+        </linearGradient>
+        <linearGradient id="kt-badge" x1=".3" y1="0" x2=".7" y2="1">
+          <stop stop-color="#b1639e"/><stop offset=".46" stop-color="#db83ac"/><stop offset=".85" stop-color="#9977b3"/><stop offset="1" stop-color="#8177a6"/>
+        </linearGradient>
+        <linearGradient id="kt-title" x2="1" y2="0">
+          <stop stop-color="#f4c1dc"/><stop offset=".35" stop-color="#d8a7c5"/><stop offset="1" stop-color="#af83af"/>
+        </linearGradient>
+        <linearGradient id="kt-scroll" x2=".04" y2="1">
+          <stop stop-color="#657280"/><stop offset=".15" stop-color="#98a0ab"/><stop offset=".46" stop-color="#758393"/><stop offset=".83" stop-color="#4e5666"/><stop offset="1" stop-color="#303141"/>
+        </linearGradient>
+        <linearGradient id="kt-wheel-edge" x2="1" y2="0">
+          <stop stop-color="#202237" stop-opacity=".41"/><stop offset=".18" stop-color="#fff" stop-opacity=".1"/><stop offset=".7" stop-color="#e7ebf7" stop-opacity="0"/><stop offset="1" stop-color="#1b2036" stop-opacity=".51"/>
+        </linearGradient>
+        <linearGradient id="kt-panel" x2=".13" y2="1">
+          <stop stop-color="#ffbacc"/><stop offset=".37" stop-color="#ff90ae"/><stop offset="1" stop-color="#f888a6"/>
+        </linearGradient>
+        <linearGradient id="kt-join" x2="1" y2="0">
+          <stop stop-color="#c66a88"/><stop offset=".12" stop-color="#3f1426"/><stop offset=".5" stop-color="#2d1427"/><stop offset=".93" stop-color="#41182a"/><stop offset="1" stop-color="#a7556f"/>
+        </linearGradient>
+        <pattern id="kt-ridges" width="4" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 1H4" stroke="#111728" stroke-opacity=".28" stroke-width="1.35"/>
+          <path d="M0 2.4H4" stroke="#fcffff" stroke-opacity=".38" stroke-width="1.1"/>
+          <path d="M2 3v1.5" stroke="#243144" stroke-opacity=".3"/>
+        </pattern>
+        <path id="kt-star" d="M0-5Q.6-.65 3.6 0Q.6.65 0 5Q-.55.65-3.6 0Q-.55-.65 0-5Z"/>
+        <path id="kt-heart" d="M0 4C-9.6-2.2-3-6.9 0-3C3-6.9 9.6-2.2 0 4Z"/>
+        <g id="kt-bow" stroke="#fff6ff" stroke-width="1.8">
+          <path d="M-2-4Q-17-14-18-5Q-21 2-17 8Q-13 12-2 4M2-4Q17-14 18-5Q21 2 17 8Q13 12 2 4" fill="#b891cf"/>
+          <path d="M-4-1C-12-5-11 5-4 2M4-1C12-5 11 5 4 2" stroke-width="1.45"/>
+          <ellipse rx="5.5" ry="6.2" fill="#ca9edf"/>
         </g>
+        <path id="kt-hello" d="M0 1v14M10 1v14M0 8h10M26 1H17v14h9M17 8h7M33 1v14h9M48 1v14h9M74 8a5.65 7.25 0 1 1-11.3 0A5.65 7.25 0 1 1 74 8Z"/>
+        <path id="kt-kitty" d="M0 1v14M0 9l10-8M3.5 6.5 10 15M19 1v14M27 1h12M33 1v14M45 1h12M51 1v14M63 1l5.5 7.5L74 1M68.5 8.5V15"/>
+        <g id="kt-title-letters">
+          <use href="#kt-hello" y="0"/><use href="#kt-kitty" y="25"/>
+        </g>
+        <clipPath id="kt-facebox"><path d="M119 216C116 190 125 171 136 174C144 176 152 181 159 187Q191 182 221 188C232 181 244 173 250 176C259 180 262 193 261 215C274 235 274 264 260 282C247 301 221 311 191 311C156 311 134 301 120 284C104 267 105 237 119 216Z"/></clipPath>
+      </defs>
+      <g transform="rotate(14 190 198)" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#kt-body" transform="translate(0 3)" fill="url(#kt-wall)" stroke="#a35b72" stroke-width="1.5"/>
+        <path d="M98 116 89 122Q85 132 82.5 165L91 166 105 123ZM83 170 91 171 91 215 83 215Q80 190 83 170Z" fill="#dc6a8b" stroke="#ac5475" stroke-width="1.4"/>
+        <path d="M97 118 89 121Q85 130 82.5 162L91 163 105 122ZM83 169 91 170 91 212 83 212Q80 190 83 169Z" fill="#ffaac0" stroke="#ffd4df"/>
+        <path d="M85 159q2-25 6-34M84 174v28" stroke="#ffe4ea" stroke-width="1.6"/>
+        <use href="#kt-body" fill="url(#kt-shell)" stroke="#c882a6" stroke-width="1.3"/>
+        <g clip-path="url(#kt-clip)">
+          <path fill="#fff" opacity=".13" d="M95 161 84 52 174 21 169 160Q152 145 95 161"/>
+          <g opacity=".91">
+            <g transform="translate(125 358)">
+              <path d="M40-60Q24-55 15-48C-8-52 10-20 24-24L24-5Q67 22 105-3L104-23C126-24 134-51 115-48Q107-55 91-60Z" fill="#9677ac" stroke="#fbf3ff" stroke-width="2.6"/>
+              <path d="M22-22Q23-36 29-46M105-22Q104-36 99-46M65-2V8" stroke="#f5e1fb" stroke-width="2.5"/>
+              <g fill="none" stroke="#ddbbeb" stroke-width="2" opacity=".8">
+                <use href="#kt-bow" transform="translate(77 -35) rotate(9) scale(.72)"/>
+                <use href="#kt-heart" transform="translate(57 -19) rotate(-16) scale(.65)"/>
+                <use href="#kt-heart" transform="translate(109 -35) rotate(26) scale(.6)"/>
+                <path d="M36-21q-2-6 2-6l6 1 4-1q4 2 2 8c-1 4-13 4-14-2Z"/>
+              </g>
+              <g fill="#ffcde8"><use href="#kt-star" x="38" y="-40"/><use href="#kt-star" x="86" y="-15"/><circle cx="43" cy="-36" r="1.3"/><circle cx="66" cy="-20" r="1.5"/></g>
+            </g>
+            <g clip-path="url(#kt-facebox)">
+              <path d="M100 166h185v155H100Z" fill="url(#kt-cat)"/>
+              <path d="M104 193Q143 167 177 202T265 218L275 243Q208 265 165 239T105 248Z" fill="#efe5ff" opacity=".29"/>
+              <path d="M112 230Q125 184 151 199Q138 209 135 227Q132 249 114 251Z" fill="white" opacity=".25"/>
+              <path d="M146 224C158 215 170 216 174 222Q178 233 156 235Q144 234 146 224Z" fill="#d5b3e4" opacity=".7"/>
+              <use href="#kt-bow" transform="translate(156 216) rotate(-9) scale(.84)" opacity=".55"/>
+              <use href="#kt-bow" transform="translate(184 233) rotate(20) scale(.65)" opacity=".72"/>
+              <g fill="#f9ebfe">
+                <use href="#kt-star" transform="translate(134 267) scale(.7)"/>
+                <use href="#kt-star" transform="translate(224 252) scale(.6)"/>
+                <use href="#kt-heart" transform="translate(158 251) rotate(25) scale(.81)" opacity=".66"/>
+                <use href="#kt-heart" transform="translate(248 279) rotate(-12) scale(.7)" opacity=".5"/>
+                <circle cx="193" cy="249" r="1.3"/><circle cx="213" cy="292" r="1"/><circle cx="166" cy="285" r="1.4"/><circle cx="131" cy="257" r="1.1"/>
+              </g>
+              <use href="#kt-heart" fill="#ce6c9c" transform="translate(161 286) rotate(29) scale(1.05)"/>
+              <g stroke="#e1b9eb" stroke-width="2.05"><use href="#kt-heart" transform="translate(136 279) rotate(-16) scale(.64)"/><path d="m224 289 6-6-1 6 8-6-1 6"/><use href="#kt-heart" transform="translate(205 260) rotate(23) scale(.95)"/></g>
+              <g fill="#fffbff"><ellipse cx="148" cy="265" rx="6.9" ry="10.3"/><ellipse cx="232" cy="265" rx="6.9" ry="10.3"/></g>
+              <ellipse cx="190" cy="278" rx="6.5" ry="4.8" stroke="#fff5fc" stroke-width="2.6" fill="#ac8ab8"/>
+              <path d="M114 204Q118 176 130 173" stroke="#ffeaff" stroke-width="4" opacity=".6"/>
+            </g>
+            <path d="M119 216C116 190 125 171 136 174C144 176 152 181 159 187Q191 182 221 188C232 181 244 173 250 176C259 180 262 193 261 215C274 235 274 264 260 282C247 301 221 311 191 311C156 311 134 301 120 284C104 267 105 237 119 216Z" stroke="#fff8ff" stroke-width="3"/>
+            <path d="M121 250 101 246M125 264H103M131 278 110 283M257 250 279 246M254 264H276M249 278 269 283" stroke="#fffaff" stroke-width="3.25"/>
+            <g fill="url(#kt-badge)" stroke="#fff9ff" stroke-width="3.2">
+              <path d="M198 183Q202 174 210 177L227 185C235 189 231 199 224 199L211 195L209 200C233 208 219 234 198 231Q178 228 186 214C193 206 196 219 204 215Q211 211 196 207C188 205 194 192 198 183Z"/>
+              <path d="M230 200Q239 191 250 198C267 187 277 203 268 220Q263 230 247 239Q228 231 225 214Q223 206 230 200Z"/>
+              <path d="M240 211Q243 207 248 212C257 204 261 217 248 223Q237 218 240 211Z" fill="#ad96c7" stroke-width="2.6"/>
+            </g>
+            <path d="M197 196q3-9 7-11M212 183l9 4M192 219q1 5 8 5M231 208q3-10 12-7M257 202q8-2 7 8M255 227l4-4" stroke="#fff" stroke-width="1.8" opacity=".87"/>
+          </g>
+          <g opacity=".87">
+            <g transform="translate(252 49) rotate(86) skewX(6) scale(.92 .97)" stroke-linecap="round" stroke-linejoin="round">
+              <use href="#kt-title-letters" stroke="#fff3fb" stroke-width="8.3"/>
+              <use href="#kt-title-letters" stroke="url(#kt-title)" stroke-width="4.5"/>
+            </g>
+            <use href="#kt-bow" transform="translate(269 151) rotate(45) scale(1.23)"/>
+            <use href="#kt-bow" transform="translate(143 54) rotate(-17) scale(1.05)" opacity=".72"/>
+            <g transform="translate(129 114) rotate(-19)" stroke="#fff8ff" stroke-width="2.2">
+              <ellipse cy="8" rx="27" ry="9.2" fill="#b891c8"/>
+              <path d="M-17 7V-8Q-16-15 0-15T17-8V7Q0 15-17 7Z" fill="#c8a2d3"/>
+              <path d="M-18-8Q-17-16 0-16T18-8L17-2Q14 0 12-3Q9 2 5-2Q1 4-4-2Q-8 3-12-1Q-19 4-18-8Z" fill="#dfaee0"/>
+              <path d="M0-10C-10-14-5-24 0-21C7-26 10-13 0-10Z" fill="#d985b1" stroke-width="1.4"/>
+              <path d="m-1-20-3-5 5 3 4-3-1 5" stroke-width="1.6"/>
+            </g>
+            <g fill="#fff"><use href="#kt-star" x="157" y="151"/><use href="#kt-star" x="146" y="86"/><use href="#kt-star" x="283" y="224"/><use href="#kt-star" transform="translate(138 74) scale(.64)"/>
+              <circle cx="152" cy="142" r="1.3"/><circle cx="162" cy="145" r="1.1"/><circle cx="112" cy="221" r="1.4"/><circle cx="106" cy="217" r="1.2"/>
+            </g>
+            <use href="#kt-heart" transform="translate(101 229) rotate(-15) scale(.9)" stroke="white" stroke-width="2.5"/>
+          </g>
+          <use href="#kt-body" fill="url(#kt-spec)"/>
+          <use href="#kt-body" fill="url(#kt-luster)"/>
+          <path d="M89 205Q90 131 114 75Q119 53 149 42M237 42Q265 50 271 83" stroke="#fff" stroke-width="2.6" opacity=".5"/>
+          <path d="M95 286Q108 355 191 372T287 278Q263 355 189 359T95 286" fill="#553951" opacity=".08"/>
+          <path d="M168 26 168 144Q167 170 186 171L190 202 193 171Q212 171 212 144V25Z" fill="#aa405c" opacity=".27"/>
+          <path d="M190 157v46" stroke="#fff4ff" stroke-width="5" opacity=".53"/>
+          <path d="M190 157v46" stroke="#2a162b" stroke-width="3.4"/>
+          <path d="M192 167q8 1 13-2M174 164q3 3 11 3" stroke="#fff" stroke-width="2" opacity=".82"/>
+        </g>
+        <path d="M173 30 172 148Q172 163 184 163H196Q208 163 208 148L207 30 203 35H177Z" fill="url(#kt-join)"/>
+        <rect x="177" y="34" width="26" height="85" rx="5" fill="url(#kt-panel)" stroke="#d16d90" stroke-width="1.3"/>
+        <rect x="179" y="44" width="22" height="59" rx="6" fill="#382f3f"/>
+        <rect x="180" y="45" width="20" height="57" rx="5" fill="url(#kt-scroll)"/>
+        <rect x="180" y="46" width="20" height="54" rx="5" fill="url(#kt-ridges)"/>
+        <rect x="180" y="45" width="20" height="57" rx="5" fill="url(#kt-wheel-edge)"/>
+        <path d="M175 96H205L206 149Q206 161 195 161H185Q174 161 174 149Z" fill="url(#kt-panel)" stroke="#da6d8c" stroke-width="1.2"/>
+        <path d="M177 98H203M176 101V149Q176 158 185 159" stroke="#ffdfeb" stroke-width="1.5" opacity=".7"/>
+        <rect x="180.9" y="113" width="18.2" height="31" rx="5.6" fill="#6e273c"/>
+        <rect x="181.4" y="111" width="16.7" height="30.5" rx="5" fill="#f47d9c" stroke="#b6486a"/>
+        <rect x="181.6" y="110.8" width="16.1" height="28.8" rx="4.8" fill="#ffa9c1" stroke="#ffc3d2"/>
+        <path d="M183 134V116Q183 112 187 112H192" stroke="#ffecf2" stroke-width="1.3" opacity=".7"/>
+        <circle cx="190" cy="151" r="3.15" fill="#ffbbcc"/><circle cx="190" cy="150.5" r="2.7" fill="#342b36"/><circle cx="189.4" cy="149.6" r=".92" fill="white" opacity=".49"/>
       </g>
     </svg>
-    <span class="label">QUARTZ</span><span class="serial">RZ01-0373</span>
+    <span class="label">HELLO KITTY</span><span class="serial">RZ01-0373</span>
   </div>
   <div class="content">
     <div class="row"><h1 id="product">Razer Orochi V2</h1><span id="status" class="status" role="status">未连接</span></div>
-    <p class="subtitle">雷蛇八岐大蛇 V2 · 2.4 GHz 无线接收器</p>
+    <p class="subtitle">雷蛇八岐大蛇 V2 · Hello Kitty 50 周年</p>
+    <div class="modes" role="group" aria-label="选择连接方式">
+      <button id="usbMode" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>2.4G 接收器</button>
+      <button id="btMode" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bt"/></svg>蓝牙</button>
+    </div>
     <div class="readout">
       <div class="level" aria-hidden="true"><span id="percent"></span><span class="unit">%</span><small>剩余电量</small></div>
       <div id="meter" class="meter" role="meter" aria-label="剩余电量" aria-valuemin="0" aria-valuemax="100" aria-valuetext="尚未读取"></div>
@@ -230,7 +351,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
   </div>
   <div class="steps">
     <div class="step" id="browser"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg></div><div><b>浏览器</b><p>正在检查</p></div></div>
-    <div class="step" id="auth"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></div><div><b>接收器授权</b><p>等待选择</p></div></div>
+    <div class="step" id="auth"><div class="chip"><svg class="icon" aria-hidden="true"><use id="authIcon" href="#i-plug"/></svg></div><div><b id="authLabel">接收器授权</b><p>等待选择</p></div></div>
     <div class="step" id="query"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></div><div><b>电量读取</b><p>尚未读取</p></div></div>
   </div>
   <details id="details"><summary>查看诊断记录<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary><pre id="log" tabindex="0"></pre></details>
@@ -245,18 +366,21 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
   <div class="row"><h2 id="guideTitle">使用帮助</h2><button id="dismiss" class="textbtn" aria-label="关闭帮助"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <h3>怎样查看电量？</h3>
   <p>请用电脑上的 Edge 或 Chrome 打开本页。插入八岐大蛇 V2 的 USB 接收器，拨到 2.4 档，移动鼠标唤醒它。首次使用时点击连接，在浏览器弹窗中选择接收器并确认。</p>
-  <h3>选择框是空的？</h3>
-  <p>本页仅查找八岐大蛇 V2 的两种 2.4 GHz 接收器（1532:0094 和 1532:00E0），不测试蓝牙。可以重新插拔接收器再试。浏览器也可能隐藏了设备接口。</p>
+  <h3>接收器列表是空的？</h3>
+  <p>本页查找八岐大蛇 V2 的两种 2.4 GHz 接收器（1532:0094 和 1532:00E0）。可以重新插拔接收器再试。浏览器也可能隐藏了设备接口。</p>
   <h3>已经授权，为什么读不到？</h3>
-  <p>请先唤醒鼠标，退出可能占用设备的雷云或其他电量工具，再试一次。若浏览器限制了鼠标的控制接口，网页无法读取。可以复制诊断记录用于排查，无需降低浏览器安全设置。</p>
+  <p>选择接收器只表示允许网页尝试连接。若所有接口都未打开，请用最新版桌面 Edge 或 Chrome 直接打开本页，退出其他鼠标工具后重试。若浏览器仍限制了控制接口，可尝试蓝牙。无需更改安全设置。</p>
+  <h3>怎样用蓝牙查看？</h3>
+  <p>先将鼠标底部开关拨到蓝牙标志。首次配对时同时按住两个侧键和滚轮下方的 DPI 键约 3 秒，在系统蓝牙设置中选择 Razer Orochi V2。回到本页，选「蓝牙」，再点击读取并选择鼠标。测试期间不需要拔掉 USB 接收器。</p>
+  <p>蓝牙模式只读标准电池服务，部分浏览器无法访问。若选择框里没有鼠标，也可以在 Windows 设置的「蓝牙和设备」中查看已连接鼠标旁的电量。</p>
   <h3>会一直读取吗？</h3>
-  <p>不会。每次打开页面时，如果浏览器保留了授权，就尝试读取一次。也可以手动刷新。读完即关闭接口，电量只代表本次读数。可在浏览器的网站设置中撤销设备授权。</p>
+  <p>不会。打开页面时，已授权的 2.4G 接收器会尝试读取一次。蓝牙只在你点读取按钮时连接。两种方式都会在读完后释放网页连接。可在浏览器的网站设置中撤销授权。</p>
   <h3>诊断会记录什么？</h3>
-  <p>只在当前页面保留浏览器版本、接收器型号编号、接口信息和检测结果，不读取序列号、按键或指针轨迹。点击「复制诊断」才会写入剪贴板。</p>
+  <p>只在当前页面保留系统类型、浏览器版本、接收器型号编号、接口信息和检测结果，不记录蓝牙地址、序列号、按键或指针轨迹。点击「复制诊断」才会写入剪贴板。</p>
 </dialog>
 <script>
 'use strict';
-// Orochi V2 receivers only. No pairing, settings, serial, or input reports.
+// WebHID for Orochi V2 receivers, or an explicitly requested BLE Battery Service read.
 // Protocol references: battery-hub/battery-hub v2.1.4 src/main/hid/drivers/razer.js
 // and xzeldon/razer-battery-report v1.4.1 crates/razer-hid/src/{report,catalog}.rs.
 const $ = id => document.getElementById(id);
@@ -268,7 +392,17 @@ const now = () => new Date().toTimeString().slice(0, 8);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const browser = navigator.userAgent.match(/Edg\/[\d.]+/) || navigator.userAgent.match(/(?:Chrome|Chromium|Firefox|Version)\/[\d.]+/);
 const welcome = $('hint').textContent;
-const logLines = ['Orochi V2 / WebHID 1.0 · ' + (browser?.[0] || '未知浏览器') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
+const platform = /Windows/i.test(navigator.userAgent) ? 'Windows' : /Android/.test(navigator.userAgent) ? 'Android' :
+  /Macintosh/.test(navigator.userAgent) ? 'macOS' : /Linux/.test(navigator.userAgent) ? 'Linux' : '其他系统';
+const engine = Number(navigator.userAgentData?.brands?.find(b => b.brand === 'Chromium')?.version ||
+  navigator.userAgent.match(/(?:Chrome|Chromium)\/(\d+)/)?.[1] || 0);
+const oldWindows = platform === 'Windows' && engine > 0 && engine < 117;
+const upgradeHint = '当前浏览器使用旧版内核，请用最新版桌面 Edge 或 Chrome 直接打开本页重试。';
+const logLines = ['Orochi V2 / 1.1 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
+  (engine ? ' · Chromium ' + engine : '') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
+let transport = 'usb';
+let bluetoothMouse = null;
+let gatt = null;
 let devices = [];
 let running = false;
 let generation = 0;
@@ -297,11 +431,12 @@ function action(text, icon, disabled = false) {
   $('read').setAttribute('aria-busy', String(running));
   $('buttonIcon').setAttribute('href', '#i-' + icon);
   $('action').textContent = text;
-  $('choose').hidden = !devices.length || running;
+  $('choose').hidden = running || (transport === 'usb' ? !devices.length : !bluetoothMouse);
+  $('usbMode').disabled = $('btMode').disabled = running;
 }
-function showLevel(level) {
+function showLevel(level, belowOne = false) {
   const available = level !== null;
-  const value = available ? (level === 0 ? '<1' : String(level)) : '';
+  const value = available ? (belowOne ? '<1' : String(level)) : '';
   $('percent').textContent = value;
   const meter = $('meter');
   meter.classList.toggle('low', available && level <= 20);
@@ -310,7 +445,8 @@ function showLevel(level) {
   meter.setAttribute('aria-valuetext', available ? value + '%' : '尚未读取');
   if (available) meter.setAttribute('aria-valuenow', level);
   else meter.removeAttribute('aria-valuenow');
-  Array.from(meter.children).forEach((bar,i) => bar.classList.toggle('on', available && i < Math.max(1,Math.round(level/5))));
+  const bars = available && (level || belowOne) ? Math.max(1,Math.round(level/5)) : 0;
+  Array.from(meter.children).forEach((bar,i) => bar.classList.toggle('on', i < bars));
 }
 
 // The only command sent to hardware is GET_BATTERY, 0x07/0x80.
@@ -374,14 +510,18 @@ function describeError(error, phase) {
   const label = error?.name || 'Error';
   const message = String(error?.message || '');
   const size = message.match(/(\d{1,5})\s*>\s*(\d{1,5})/);
+  // A DOMException name alone isn't proof of a permission or protected-report failure.
+  const detail = message.match(/Failed to (?:open the device|write (?:a )?feature report|read (?:a )?feature report)\.?/i)?.[0];
+  const description = phase + '失败 · ' + label + (detail ? ' · ' + detail : '');
   if (size) return {kind:'blocked',info:phase + ' · 报告过长 ' + size[1] + ' > ' + size[2]};
   if (label === 'TimeoutError') return {kind:'timeout', info:phase + '超时'};
-  if (label === 'SecurityError' || label === 'NotAllowedError' || /protected|does not support feature|access denied/i.test(message))
+  if (phase === '打开接口') return {kind:'open',info:description};
+  if (label === 'SecurityError' || /protected|does not support feature|access denied/i.test(message))
     return {kind:'blocked', info:phase + '受限 · ' + label};
-  return {kind:'io', info:phase + '失败 · ' + label};
+  return {kind:'io', info:description};
 }
 
-async function probe(d, run) {
+async function probe(d, run, counts) {
   let phase = '打开接口';
   current = d;
   try {
@@ -392,13 +532,17 @@ async function probe(d, run) {
       await limited(opening);
     }
     ensureActive(run);
+    counts.opened++;
     phase = '发送查询';
     await limited(d.sendFeatureReport(0, batteryCommand()));
+    ensureActive(run);
+    counts.sent++;
     phase = '读取应答';
     await delay(400);
     for (let attempt = 0; attempt < 3; attempt++) {
       ensureActive(run);
       const reply = parseLevel(await limited(d.receiveFeatureReport(0)));
+      counts.replies++;
       if (reply.kind !== 'busy' || attempt === 2) return reply;
       await delay(170);
     }
@@ -414,7 +558,7 @@ const failures = {
   busy:['设备忙','接收器仍在处理请求。请稍等片刻，唤醒鼠标后再试。'],
   invalid:['应答无效','收到了数据，但未通过电量校验。请退出雷云或其他鼠标工具，重新读取。'],
   refused:['设备拒绝查询','接收器没有接受电量查询。请退出其他鼠标工具再试，或复制诊断记录。'],
-  blocked:['接口受限','浏览器未开放所需的电量接口。请复制诊断记录以便排查，无需更改浏览器安全设置。'],
+  blocked:['接口受限','已打开接口，但电量报告受到限制。可切换到蓝牙测试另一种读取方式，无需更改浏览器安全设置。'],
   timeout:['读取超时','设备没有及时响应。请唤醒鼠标，重新插拔接收器后再试。'],
   io:['通信失败','已授权，但无法完成电量查询。请唤醒鼠标、退出雷云后重试。若仍失败，可能是浏览器限制了接口。']
 };
@@ -425,16 +569,19 @@ async function measure(run) {
   action('正在读取电量','refresh',true);
   const channels = devices.map(describe).sort((a,b) => b.score - a.score);
   log('已授权 ' + channels.length + ' 个 HID 接口。只查询本次电量。');
+  const counts = {opened:0,sent:0,replies:0};
+  const report = () => log('打开 ' + counts.opened + '/' + channels.length + ' 个接口 · 成功发送 ' + counts.sent + ' 次查询 · 收到 ' + counts.replies + ' 份应答。');
   const reasons = new Set();
   for (const [i,channel] of channels.entries()) {
     ensureActive(run);
     log('接口 ' + (i+1) + ' · ' + channel.text);
-    const answer = await probe(channel.d,run);
+    const answer = await probe(channel.d,run,counts);
     ensureActive(run);
     if (answer.kind === 'ok') {
       const level = answer.level, value = level ? level + '%' : '小于 1%';
+      report();
       log('电量应答校验通过 · ' + value);
-      showLevel(level);
+      showLevel(level,level === 0);
       step('query','已读取 ' + value,'ok');
       state(level <= 20 ? '电量偏低' : '读取成功','本次电量为 ' + value + '，读取时间 ' + now() + '。' +
         (level <= 20 ? '建议准备备用电池。' : '需要新读数时，点击刷新即可。'),level <= 20 ? 'warn' : 'ok');
@@ -443,6 +590,19 @@ async function measure(run) {
     log(answer.info);
     reasons.add(answer.kind);
     if (answer.kind === 'asleep') break;
+  }
+  report();
+  if (!counts.opened) {
+    const tip = oldWindows ? upgradeHint : '请先退出其他鼠标工具，再插拔接收器重试。若仍失败，可切换到蓝牙测试。';
+    state('未打开','已授权，但 ' + channels.length + ' 个接口都未打开。' + tip,'warn');
+    step('query','未能打开接口','warn');
+    log('尚未发出电量查询。' + (oldWindows ? upgradeHint : '系统、设备占用或浏览器限制均可能导致打开失败。'));
+    return false;
+  }
+  if (!counts.sent && !reasons.has('blocked') && !reasons.has('timeout')) {
+    state('未读到','接口已打开，但查询没能发出。可以退出其他鼠标工具后重试，或切换到蓝牙测试。','warn');
+    step('query','查询发送失败','warn');
+    return false;
   }
   const reason = Object.keys(failures).find(k => reasons.has(k)) || 'io';
   const [label,tip] = failures[reason];
@@ -484,7 +644,7 @@ async function start(select = false, restore = false) {
         state('未连接','未选择接收器。若列表为空，请检查 2.4 档和 USB 接收器。浏览器也可能没有开放接口。');
       } else {
         log('未自动连接。请点击连接并选择接收器。');
-        state('未连接',welcome);
+        state('未连接',oldWindows ? upgradeHint : welcome);
       }
       return;
     }
@@ -519,8 +679,149 @@ function resetConnection() {
   action('连接鼠标并读取电量','plug');
   log('接收器已断开。');
 }
-$('read').addEventListener('click',() => start(devices.length === 0));
-$('choose').addEventListener('click',() => start(true));
+
+// Bluetooth uses only the standard Battery Service (0x180F). Never send USB commands
+// to the Bluetooth endpoint. No subscriptions, scanning on page load, or saved IDs.
+const btWelcome = '先将底部开关拨到蓝牙，在系统蓝牙设置中连接鼠标。点击上方按钮，选择 Razer Orochi V2。';
+const btSettings = platform === 'Windows' ? '也可在 Windows 设置的「蓝牙和设备」中查看。' : '也可检查系统蓝牙设置。';
+function releaseBluetooth(server) {
+  if (gatt === server) gatt = null;
+  try { if (server?.connected) server.disconnect(); }
+  catch { log('无法确认蓝牙连接已释放，请关闭此页。'); }
+}
+async function readBluetooth(select) {
+  if (running || transport !== 'bt') return;
+  const run = ++generation;
+  running = true;
+  showLevel(null);
+  let phase = '选择鼠标', server, success = false;
+  step('query','尚未读取');
+  try {
+    if (select || !bluetoothMouse) {
+      bluetoothMouse = null;
+      step('auth','等待选择','busy');
+      state('等待授权','请在弹窗中选择蓝牙鼠标 Razer Orochi V2。','busy');
+      action('等待选择鼠标','bt',true);
+      log('请求选择八岐大蛇 V2，仅申请标准蓝牙电池服务。');
+      const device = await navigator.bluetooth.requestDevice({
+        filters:[{namePrefix:'Razer Orochi V2'}, {namePrefix:'Orochi V2'}],
+        optionalServices:['battery_service']
+      });
+      ensureActive(run);
+      bluetoothMouse = device;
+    }
+    step('auth','已授权','ok');
+    step('query','连接中','busy');
+    state('读取中','正在读取蓝牙电池服务，请保持鼠标唤醒。','busy');
+    action('正在读取电量','refresh',true);
+    phase = '连接蓝牙';
+    server = bluetoothMouse.gatt;
+    if (!server) throw new DOMException('GATT unavailable','NotSupportedError');
+    gatt = server;
+    const connection = server.connect();
+    connection.then(() => { if (gatt !== server) releaseBluetooth(server); }, () => {});
+    await limited(connection,9500);
+    ensureActive(run);
+    log('蓝牙已连接，正在查询标准电池服务 180F。');
+    step('query','查询中','busy');
+    phase = '查找电池服务';
+    const service = await limited(server.getPrimaryService('battery_service'),4800);
+    ensureActive(run);
+    phase = '查找电量特征';
+    const characteristic = await limited(service.getCharacteristic('battery_level'),4800);
+    ensureActive(run);
+    phase = '读取蓝牙电量';
+    const response = await limited(characteristic.readValue(),4800);
+    ensureActive(run);
+    if (response.byteLength !== 1 || response.getUint8(0) > 100)
+      throw new DOMException('Invalid battery level','DataError');
+    const level = response.getUint8(0);
+    showLevel(level);
+    // A valid 0 from the standard BLE percentage characteristic is a real 0%.
+    success = true;
+    log('蓝牙电量 2A19 校验通过 · ' + level + '%');
+    step('query','已读取 ' + level + '%','ok');
+    state(level <= 20 ? '电量偏低' : '读取成功','蓝牙电量为 ' + level + '%，读取时间 ' + now() + '。' +
+      (level <= 20 ? '建议准备备用电池。' : '可将鼠标切回 2.4 档。'),level <= 20 ? 'warn' : 'ok');
+  } catch (e) {
+    if (run !== generation) return;
+    log(phase + '未完成 · ' + (e.name || 'Error'));
+    if (phase === '选择鼠标') {
+      step('auth','未选择设备');
+      state('未连接',e.name === 'NotFoundError' ? '没有选择鼠标。若列表为空，请确认鼠标已切换到蓝牙并唤醒。' + btSettings :
+        '未能选择鼠标，请确认电脑蓝牙已开启，浏览器允许选择蓝牙设备。','warn');
+    } else {
+      let label = '蓝牙读取失败', tip = '请先在系统蓝牙设置中连接鼠标并唤醒，然后重试。';
+      if (e.name === 'NotFoundError') {
+        label = '未找到电量服务';
+        tip = '鼠标已连接，但浏览器没有找到标准蓝牙电量服务。';
+      } else if (e.name === 'SecurityError' || e.name === 'NotAllowedError') {
+        label = '无法访问蓝牙';
+        tip = '浏览器未能访问蓝牙电量服务。';
+      } else if (e.name === 'TimeoutError') {
+        label = '蓝牙超时';
+        tip = '蓝牙没有及时响应，请唤醒鼠标后重试。';
+      } else if (e.name === 'DataError') {
+        label = '电量值无效';
+        tip = '返回的数据不是有效的电量百分比。';
+      }
+      step('query',label,'warn');
+      state('未读到',tip + btSettings,'warn');
+    }
+  } finally {
+    releaseBluetooth(server);
+    if (run === generation) {
+      running = false;
+      if (!bluetoothMouse) action('选择蓝牙鼠标并读取','bt');
+      else action(success ? '刷新电量' : '重新读取','refresh');
+    }
+  }
+}
+function switchMode(next, restore = false) {
+  if (running) return;
+  transport = next;
+  const ble = next === 'bt';
+  $('usbMode').setAttribute('aria-pressed',String(!ble));
+  $('btMode').setAttribute('aria-pressed',String(ble));
+  $('authIcon').setAttribute('href',ble ? '#i-bt' : '#i-plug');
+  $('authLabel').textContent = ble ? '蓝牙授权' : '接收器授权';
+  $('choose').title = ble ? '重新选择蓝牙鼠标' : '重新选择接收器';
+  step('auth','等待选择');
+  step('query','尚未读取');
+  showLevel(null);
+  const api = ble ? 'Web Bluetooth' : 'WebHID';
+  log('连接方式 · ' + (ble ? '蓝牙' : '2.4G 接收器') + ' / ' + api);
+  if (!isSecureContext || !(ble ? navigator.bluetooth?.requestDevice : navigator.hid?.requestDevice)) {
+    const message = !isSecureContext ? '请通过 HTTPS 地址打开此页。' :
+      '当前浏览器没有提供 ' + api + '。请在电脑上使用新版 Edge 或 Chrome 打开此页。';
+    state('不可用',message,'warn');
+    step('browser',isSecureContext ? '缺少 ' + api : '非安全页面','warn');
+    action('当前环境无法读取',ble ? 'bt' : 'plug',true);
+    log(message);
+    return;
+  }
+  step('browser',api + ' 可用','ok');
+  if (ble) {
+    if (bluetoothMouse) step('auth','已授权','ok');
+    state('未连接',btWelcome);
+    action(bluetoothMouse ? '读取蓝牙电量' : '选择蓝牙鼠标并读取','bt');
+  } else {
+    log('检测目标 1532:0094 / 1532:00E0。');
+    if (oldWindows) log(upgradeHint);
+    if (restore) {
+      action('检查已有授权','refresh',true);
+      void start(false,true);
+    } else {
+      if (devices.length) step('auth','已授权','ok');
+      state('未连接',oldWindows ? upgradeHint : devices.length ? '请将开关拨回 2.4 档，移动鼠标唤醒后再读取。' : welcome);
+      action(devices.length ? '重新读取' : '连接鼠标并读取电量',devices.length ? 'refresh' : 'plug');
+    }
+  }
+}
+$('usbMode').addEventListener('click',() => { if (transport !== 'usb') switchMode('usb'); });
+$('btMode').addEventListener('click',() => { if (transport !== 'bt') switchMode('bt'); });
+$('read').addEventListener('click',() => transport === 'bt' ? readBluetooth(!bluetoothMouse) : start(!devices.length));
+$('choose').addEventListener('click',() => transport === 'bt' ? readBluetooth(true) : start(true));
 $('help').addEventListener('click',() => $('guide').showModal());
 $('dismiss').addEventListener('click',() => $('guide').close());
 $('guide').addEventListener('click',e => {
@@ -548,19 +849,10 @@ $('copy').addEventListener('click',async () => {
   },2600);
 });
 function init() {
-  showLevel(null);
-  if (!isSecureContext || !navigator.hid?.requestDevice) {
-    const message = isSecureContext ? '请在电脑上使用新版 Edge 或 Chrome 打开此页，当前浏览器没有提供 WebHID。' : '请通过 HTTPS 地址打开此页，浏览器只在安全环境下提供 WebHID。';
-    state('不可用',message,'warn');
-    step('browser',isSecureContext ? '缺少 WebHID' : '非安全页面','warn');
-    action('当前环境无法读取','plug',true);
-    log(message);
-    return;
-  }
-  step('browser','WebHID 可用','ok');
-  log('浏览器提供 WebHID。检测目标 1532:0094 / 1532:00E0。');
-  navigator.hid.addEventListener('disconnect',e => {
-    if (devices.includes(e.device)) resetConnection();
+  navigator.hid?.addEventListener('disconnect',e => {
+    if (!devices.includes(e.device)) return;
+    if (transport === 'usb') resetConnection();
+    else devices = [];
   });
   window.addEventListener('pagehide',() => {
     ++generation;
@@ -568,9 +860,10 @@ function init() {
     const d = current;
     current = null;
     if (d) void closeDevice(d);
+    releaseBluetooth(gatt);
   });
-  window.addEventListener('pageshow',e => { if (e.persisted) void start(false,true); });
-  void start(false,true);
+  window.addEventListener('pageshow',e => { if (e.persisted) switchMode(transport,true); });
+  switchMode('usb',true);
 }
 init();
 </script>

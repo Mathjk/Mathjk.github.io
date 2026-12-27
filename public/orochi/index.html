@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f8f7f8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-EQSFTBoY0epNrf3XXIeSaw306kMzuOhJyMRKr6Jj8Vo='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bA9mJMdupowpVVYHBrp0xhyLe19SZHUwYBbUbQRfXj4='; img-src data:; connect-src http://127.0.0.1:28643; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>八岐大蛇 V2 · 鼠标电量检测</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%2329252d'/%3E%3Cg fill='none' stroke='%23ffb5cb' stroke-width='3.3'%3E%3Crect x='13' y='8' rx='11' width='22' height='32'/%3E%3Cpath d='M24 15v7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -202,7 +202,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 </svg>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.3</span></div>
+  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.4</span></div>
   <button class="textbtn" id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>使用帮助</button>
 </header>
 <main>
@@ -382,17 +382,18 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 <details class="setup box" id="uosSetup" hidden>
   <summary><svg class="icon" aria-hidden="true"><use href="#i-portal"/></svg><span id="setupTitle">首次使用 · 配置统信助手</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
   <div class="setup-content">
-    <p>适用于统信 UOS V20（x86_64）和八岐大蛇 V2 的 2.4G 接收器（1532:0094）。助手复用系统 Python 3，读取一次就退出。</p>
+    <p id="installNote">适用于统信 UOS V20（x86_64）和八岐大蛇 V2 的 2.4G 接收器（1532:0094）。助手只在你点击时读取一次。</p>
     <div class="install-actions">
-      <a class="download" href="./orochi-uos.py" download="orochi-uos.py"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载配置脚本</a>
+      <a class="download" href="./orochi-uos.py?v=1.4" download="orochi-uos-1.4.py"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="downloadLabel">下载配置脚本</span></a>
       <button class="copy" id="copyInstall"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="installLabel" aria-live="polite">复制安装命令</span></button>
     </div>
-    <p>把脚本保存到系统默认「下载」文件夹，再复制下方命令到终端执行。命令先校验文件，再以当前用户安装。</p>
-    <pre id="installCommand" tabindex="0">(cd "$(xdg-user-dir DOWNLOAD)" &amp;&amp; echo '7c0e01af38aa6201c434d14ae8ca4ece0fcd20f9a19d21b49a123b9fe78f6ba4  orochi-uos.py' | sha256sum -c - &amp;&amp; python3 -I ./orochi-uos.py --install)</pre>
-    <p>完成后点击桌面「八岐大蛇电量」，或用本页的读取按钮。浏览器询问时选择打开本机助手。若提示设备权限不足，请拔插一次接收器。</p>
-    <p class="small">脚本会创建桌面图标、注册网页唤起方式，并在配置设备权限时请求管理员密码。规则仅适用于该型号接收器的 00 接口，允许本机当前桌面用户访问。<a href="https://github.com/Mathjk/Mathjk.github.io/blob/main/public/orochi/orochi-uos.py" target="_blank" rel="noopener noreferrer">检查脚本源码</a></p>
+    <p>保存到系统默认「下载」文件夹，保留文件名 <code>orochi-uos-1.4.py</code>。复制下面的命令到终端执行，文件通过校验后才会运行。</p>
+    <pre id="installCommand" tabindex="0">(cd "$(xdg-user-dir DOWNLOAD)" &amp;&amp; echo 'd90a640ad675cebaf58f34ed6f1ba83733e1bf870206dffcfd9e9e02a970f0ff  orochi-uos-1.4.py' | sha256sum -c - &amp;&amp; python3 -I ./orochi-uos-1.4.py --install)</pre>
+    <p id="installNext">点击桌面「八岐大蛇电量」打开结果页。以后点「刷新电量」，读数会在当前页更新。如果刚配置完提示权限不足，请拔插一次接收器。</p>
+    <p class="small"><span id="installScope">首次配置会创建快捷方式、注册网页唤起方式，并请求管理员密码设置 1532:0094 的 00 接口权限。</span> <a href="https://github.com/Mathjk/Mathjk.github.io/blob/main/public/orochi/orochi-uos.py" target="_blank" rel="noopener noreferrer">检查脚本源码</a></p>
+    <button class="textbtn" id="changeSetup" type="button">已经安装旧版？切换到更新步骤</button>
     <details><summary>其他下载位置、排查和卸载<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
-      <p>如果脚本在其他文件夹，请在该文件夹打开终端，运行 <code>python3 -I ./orochi-uos.py --install</code>。已由管理员配置过权限时，可用 <code>--user-only</code> 替换 <code>--install</code>。</p>
+      <p>如果保存在其他文件夹，请在该文件夹打开终端，运行 <code id="manualCommand">python3 -I ./orochi-uos-1.4.py --install</code>。若浏览器询问，请允许打开「八岐大蛇电量」并访问本机助手。仅在刷新时通过 <code>127.0.0.1:28643</code> 接收一次结果，助手不会常驻。</p>
       <p>检查本机读取是否正常</p>
       <pre>python3 -I "$HOME/.local/share/mathjk-orochi/assistant.py" --check</pre>
       <p>卸载本机助手、快捷方式和本工具添加的权限规则</p>
@@ -446,7 +447,7 @@ done
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="row"><h2 id="guideTitle">使用帮助</h2><button id="dismiss" class="textbtn" aria-label="关闭帮助"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <h3>统信电脑上怎样使用？</h3>
-  <p>选择「统信 UOS」，按页面说明配置一次。以后在桌面点击「八岐大蛇电量」就能打开此页显示本次读数。网页按钮也能唤起助手，结果会在系统默认浏览器打开。读数经网址的 # 片段传递，页面收到后会清除它。此模式需要网络加载页面。</p>
+  <p>选择「统信 UOS」，按说明安装或更新助手。桌面快捷方式会读取电量并打开本页。点击「刷新电量」时，助手通过本机临时连接把新读数交给当前标签页，随即退出。浏览器可能询问是否允许打开应用及访问本机。网页不会把电量上传到服务器。</p>
   <h3>怎样查看电量？</h3>
   <p>请用电脑上的 Edge 或 Chrome 打开本页。插入八岐大蛇 V2 的 USB 接收器，拨到 2.4 档，移动鼠标唤醒它。首次使用时点击连接，在浏览器弹窗中选择接收器并确认。</p>
   <h3>接收器列表是空的？</h3>
@@ -481,7 +482,7 @@ const engine = Number(navigator.userAgentData?.brands?.find(b => b.brand === 'Ch
   navigator.userAgent.match(/(?:Chrome|Chromium)\/(\d+)/)?.[1] || 0);
 const oldWindows = platform === 'Windows' && engine > 0 && engine < 117;
 const upgradeHint = '当前浏览器使用旧版内核，请用最新版桌面 Edge 或 Chrome 直接打开本页重试。';
-const logLines = ['Orochi V2 / 1.3 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
+const logLines = ['Orochi V2 / 1.4 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
   (engine ? ' · Chromium ' + engine : '') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
 let transport = 'usb';
 let bluetoothMouse = null;
@@ -866,9 +867,8 @@ async function readBluetooth(select) {
     }
   }
 }
-// UOS launches one fixed local action on a user click. The desktop reader
-// returns a short-lived snapshot in the URL fragment, never a query argument.
-// Data from a fragment is display-only: no URLs, commands or HTML are accepted.
+// The desktop shortcut opens a fresh snapshot in the URL fragment. The refresh
+// button only asks the local helper for a one-use reply to this tab's request.
 const uosErrors = new Map([
   ['missing', ['未找到接收器','请插好八岐大蛇 V2 的 2.4G 接收器（1532:0094），然后重新读取。']],
   ['multiple', ['多个接收器','请只保留要查询的那只八岐大蛇 V2 接收器。']],
@@ -880,30 +880,59 @@ const uosErrors = new Map([
   ['unsupported', ['系统不符','本机助手支持 x86_64 架构的统信桌面系统。']]
 ]);
 let pendingRead = null;
+let setupIsUpdate = false;
+let copyInstallTimer;
+const installDefaults = Object.fromEntries(['installNote','installCommand','installScope','installNext','manualCommand']
+  .map(id => [id, $(id).textContent]));
 function hasUsedUos() {
   try { return localStorage.getItem('orochi.uos.v1') === '1'; }
   catch { return false; }
 }
-function clearUosWait() {
-  if (!pendingRead) return;
-  clearTimeout(pendingRead.timer);
-  pendingRead.channel?.close();
-  pendingRead = null;
+function helperIsCurrent() {
+  try { return localStorage.getItem('orochi.uos.inline') === '1.4'; }
+  catch { return false; }
 }
-function parseSnapshot(hash) {
-  const m = /^#uos1\/([1-9][0-9]{9})\/([0-9]{1,3}|[a-z]{1,12})\/(desktop|[a-f0-9]{32})$/.exec(hash);
+function chooseSetup(update) {
+  setupIsUpdate = update;
+  clearTimeout(copyInstallTimer);
+  $('setupTitle').textContent = update ? '更新统信助手 · 原页刷新' : '首次使用 · 配置统信助手';
+  $('downloadLabel').textContent = update ? '下载更新脚本' : '下载配置脚本';
+  $('installLabel').textContent = update ? '复制更新命令' : '复制安装命令';
+  $('installCommand').textContent = installDefaults.installCommand.replace('--install)', update ? '--update)' : '--install)');
+  $('manualCommand').textContent = installDefaults.manualCommand.replace('--install', update ? '--update' : '--install');
+  $('installNote').textContent = update ? '已安装 v1.3 的电脑只需更新一次。新版助手会把电量送回当前标签页，不会再打开新页面。' : installDefaults.installNote;
+  $('installNext').textContent = update ? '看到「统信助手已更新至 v1.4」后，回到本页点「刷新电量」。若浏览器询问，请允许打开本机助手。' : installDefaults.installNext;
+  $('installScope').textContent = update ? '只替换当前账户的助手文件，保留桌面图标和设备权限，无需管理员密码。' : installDefaults.installScope;
+  $('changeSetup').textContent = update ? '尚未安装？切换到首次配置' : '已经安装旧版？切换到更新步骤';
+}
+$('changeSetup').addEventListener('click', () => chooseSetup(!setupIsUpdate));
+function clearUosWait() {
+  const item = pendingRead;
+  pendingRead = null;
+  if (item) {
+    clearTimeout(item.timer);
+    item.controller.abort();
+  }
+}
+function parseSnapshot(snapshot) {
+  const m = /^#uos([12])\/([1-9][0-9]{9})\/([0-9]{1,3}|[a-z]{1,12})\/(desktop|[a-f0-9]{32})$/.exec(snapshot);
   if (!m) return null;
-  const time = Number(m[1]) * 1000;
+  const time = Number(m[2]) * 1000;
   if (Date.now() - time > 120000 || time - Date.now() > 10000) return null;
-  const raw = Number(m[2]);
-  if (!uosErrors.has(m[2]) && !(raw >= 1 && raw <= 255 && String(raw) === m[2])) return null;
-  return {time, value:m[2], token:m[3]};
+  const raw = Number(m[3]);
+  if (!uosErrors.has(m[3]) && !(raw >= 1 && raw <= 255 && String(raw) === m[3])) return null;
+  return {current:m[1] === '2', time, value:m[3], token:m[4]};
 }
 function renderSnapshot(result) {
   clearUosWait();
-  try { localStorage.setItem('orochi.uos.v1','1'); } catch {}
-  $('setupTitle').textContent = '统信助手 · 配置与卸载';
-  $('uosSetup').open = result.value === 'permission';
+  try {
+    localStorage.setItem('orochi.uos.v1','1');
+    if (result.current) localStorage.setItem('orochi.uos.inline','1.4');
+  } catch {}
+  const old = !result.current && !helperIsCurrent();
+  chooseSetup(true);
+  if (!old) $('setupTitle').textContent = '统信助手 · 配置与卸载';
+  $('uosSetup').open = old || result.value === 'permission';
   step('browser','已返回结果','ok');
   const error = uosErrors.get(result.value);
   if (error) {
@@ -920,68 +949,96 @@ function renderSnapshot(result) {
   showLevel(level);
   step('auth','已连接','ok');
   step('query','已读取 ' + level + '%','ok');
-  state(level <= 20 ? '电量偏低' : '读取成功','统信助手于 ' + when + ' 读取了本次电量，已释放设备。' +
-        (level <= 20 ? '建议准备备用电池。' : '需要新读数时，请点刷新。'),level <= 20 ? 'warn' : 'ok');
+  state(level <= 20 ? '电量偏低' : '读取成功','上次读取 ' + when + '。' +
+        (old ? '请按下方说明更新一次助手，即可在本页刷新电量。' :
+         level <= 20 ? '建议准备备用电池。' : '点击刷新即可在本页查看新读数。'),level <= 20 ? 'warn' : 'ok');
   log('本机助手 · ' + when + ' · 1532:0094 · ' + level + '%');
   action('刷新电量','refresh');
 }
 function openUosMode() {
-  const known = hasUsedUos();
-  $('uosSetup').open = !known;
-  $('setupTitle').textContent = known ? '统信助手 · 配置与卸载' : '首次使用 · 配置统信助手';
+  const known = hasUsedUos() || new URLSearchParams(location.search).get('update') === '1';
+  const current = helperIsCurrent();
+  chooseSetup(known);
+  if (current) $('setupTitle').textContent = '统信助手 · 配置与卸载';
+  $('uosSetup').open = !current;
   step('browser',known ? '等待唤起' : '等待配置');
   step('auth','尚未查询');
   step('query','尚未读取');
-  state(known ? '待查询' : '待配置',known ?
-    '将鼠标拨到 2.4 档，点击上方按钮并允许浏览器打开「八岐大蛇电量」。' :
-    '首次使用请按下方说明配置。已配置的电脑可以直接点击上方按钮。');
-  action('用统信助手读取电量','portal');
+  state(known ? '待查询' : '待配置', current ? '点击刷新后，允许浏览器唤起助手。读数会直接显示在这里。' :
+    known ? '使用旧版助手时，请先按下方说明更新。已更新的电脑可直接刷新。' :
+    '首次使用请按下方说明配置。已安装 v1.4 的电脑可以直接读取。');
+  action(known ? '刷新电量' : '用统信助手读取电量',known ? 'refresh' : 'portal');
   log('统信助手模式 · 仅在你点击后发起本机读取。');
+}
+function uosFailed(item, reason) {
+  if (pendingRead !== item || transport !== 'uos') return;
+  clearUosWait();
+  const previous = !!$('percent').textContent;
+  step('browser','未收到结果','warn');
+  step('query',previous ? '保留上次读数' : '未读到','warn');
+  const hint = helperIsCurrent() ? '请允许打开本机助手并访问本机，然后重试。' : '请确认已按下方说明更新至 v1.4，并允许打开助手。';
+  state('未刷新',(previous ? '显示的仍是上次读数。' : '') + hint,'warn');
+  action('重新读取','refresh');
+  $('uosSetup').open = true;
+  log('页内刷新未完成 · ' + reason);
+}
+async function waitForUos(item) {
+  const url = 'http://127.0.0.1:28643/orochi/v1/' + item.id;
+  const options = {
+    method:'GET', mode:'cors', credentials:'omit', redirect:'error',
+    referrerPolicy:'no-referrer', cache:'no-store', signal:item.controller.signal
+  };
+  // Current browsers can ask for loopback access. Older versions may only
+  // accept "local" or not recognise this optional fetch field at all.
+  try {
+    new Request(url, {targetAddressSpace:'loopback'});
+    options.targetAddressSpace = 'loopback';
+  } catch {}
+  // Only wait for the freshly started process. The helper reads once, on
+  // the first valid request, and does not monitor the device between clicks.
+  let pause = 380;
+  while (pendingRead === item && transport === 'uos') {
+    await delay(pause);
+    if (pendingRead !== item || transport !== 'uos') return;
+    let text;
+    try {
+      const response = await fetch(url, options);
+      if (pendingRead !== item) return;
+      if (!response.ok) return uosFailed(item, '助手未接受本次请求');
+      text = await response.text();
+    } catch {
+      if (item.controller.signal.aborted) return;
+      pause = Math.min(1200, pause + 210);
+      continue;
+    }
+    if (pendingRead !== item || transport !== 'uos') return;
+    const result = parseSnapshot(text);
+    if (!result?.current || result.token !== item.id) return uosFailed(item, '结果无效或请求不匹配');
+    renderSnapshot(result);
+    return;
+  }
 }
 function requestUos() {
   if (transport !== 'uos' || pendingRead) return;
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => hex(b,2).toLowerCase()).join('');
-  const item = {id, channel:null, timer:null};
+  const item = {id, controller:new AbortController(), timer:null};
   pendingRead = item;
-  // A second tab can send its result back to this initiating tab. If the
-  // default browser is different, the new tab independently shows the reading.
-  try {
-    item.channel = new BroadcastChannel('orochi-' + id);
-    item.channel.onmessage = e => {
-      if (pendingRead !== item || transport !== 'uos' || typeof e.data !== 'string') return;
-      const answer = parseSnapshot(e.data);
-      if (answer?.token === id) renderSnapshot(answer);
-    };
-  } catch {}
-  item.timer = setTimeout(() => {
-    if (pendingRead !== item) return;
-    clearUosWait();
-    step('browser','未收到返回','warn');
-    step('query','尚未读取');
-    state('等待结果','请查看默认浏览器打开的结果页。没有弹窗时，可使用桌面「八岐大蛇电量」，或按下方说明配置。','warn');
-    action('重新唤起助手','portal');
-    $('uosSetup').open = true;
-    log('本页没有收到助手回传。若使用其他默认浏览器，请查看新页面。');
-  },20000);
-  showLevel(null);
+  item.timer = setTimeout(() => uosFailed(item,'等待本机助手超时'),20000);
   step('browser','等待唤起','busy');
   step('auth','等待助手');
-  step('query','尚未读取');
-  state('等待结果','请允许浏览器打开「八岐大蛇电量」。读取结果将显示在系统默认浏览器。','busy');
-  action('正在唤起助手','portal',true);
-  log('已请求本机助手读取一次。');
-  try { window.location.href = 'mathjk-orochi://read/' + id; }
-  catch {
-    clearUosWait();
-    state('未打开','请使用桌面快捷方式，或在下方重新配置统信助手。','warn');
-    step('browser','无法唤起','warn');
-    $('uosSetup').open = true;
-    action('重新唤起助手','portal');
-  }
+  step('query','正在刷新','busy');
+  state('读取中','请允许浏览器打开「八岐大蛇电量」。本次读数会显示在当前页面。','busy');
+  action('正在刷新电量','refresh',true);
+  log('正在请求本机助手返回一次电量读数。');
+  try {
+    // Different action from v1.3 so old helpers cannot launch a second tab.
+    window.location.href = 'mathjk-orochi://refresh/' + id;
+    void waitForUos(item);
+  } catch { uosFailed(item, '无法唤起本机助手'); }
 }
 function receiveSnapshot() {
   const hash = location.hash;
-  if (!hash.startsWith('#uos1/')) return false;
+  if (!/^#uos[12]\//.test(hash)) return false;
   try { history.replaceState(null,'',location.pathname + location.search); } catch {}
   if (running) resetConnection();
   switchMode('uos');
@@ -992,16 +1049,10 @@ function receiveSnapshot() {
     return true;
   }
   renderSnapshot(result);
-  if (result.token !== 'desktop') {
-    try {
-      const sender = new BroadcastChannel('orochi-' + result.token);
-      sender.postMessage(hash);
-      setTimeout(() => sender.close(), 800);
-    } catch {}
-  }
   return true;
 }
 $('copyInstall').addEventListener('click',async () => {
+  clearTimeout(copyInstallTimer);
   const field = $('installCommand');
   try {
     await navigator.clipboard.writeText(field.textContent);
@@ -1015,7 +1066,9 @@ $('copyInstall').addEventListener('click',async () => {
     selection.addRange(range);
     $('installLabel').textContent = '已选中，请手动复制';
   }
-  setTimeout(() => { $('installLabel').textContent = '复制安装命令'; },2600);
+  copyInstallTimer = setTimeout(() => {
+    $('installLabel').textContent = setupIsUpdate ? '复制更新命令' : '复制安装命令';
+  },2600);
 });
 function switchMode(next, restore = false) {
   if (running) return;

@@ -3,12 +3,14 @@
 """Orochi V2 · UOS Desktop 20 (x86_64) · https://mathjk.github.io/orochi/
 
 Run once as the desktop user: python3 -I orochi-uos.py --install
+Update an existing copy: python3 -I orochi-uos-1.4.py --update
 Remove: python3 -I ~/.local/share/mathjk-orochi/assistant.py --uninstall
 Battery only: python3 -I ~/.local/share/mathjk-orochi/assistant.py --check
 
-No listener, background service, pip dependencies or remote installer.
+No persistent listener, background service, pip dependencies or remote installer.
 The sole device command is Razer GET_BATTERY for USB 1532:0094 interface 00.
-The optional xdg handler can only perform that read and open a fixed HTTPS page.
+Only the desktop shortcut opens a website. Web refresh serves a single
+origin-checked result over loopback for up to 18 seconds, then exits.
 Reference: docs.kernel.org/hid/hidraw.html and github.com/sanicxt/orochi-monitor
 """
 import fcntl
@@ -26,8 +28,11 @@ from functools import reduce
 from operator import xor
 from pathlib import Path
 
-VERSION = '1.3'
-BASE = 'https://mathjk.github.io/orochi/?uos=1&v=' + VERSION
+VERSION = '1.4'
+ORIGIN = 'https://mathjk.github.io'
+BASE = ORIGIN + '/orochi/?uos=1&v=' + VERSION
+LOOPBACK = ('127.0.0.1', 28643)
+READ_WINDOW = 18.0
 HOME = Path.home()
 ROOT = HOME / '.local' / 'share' / 'mathjk-orochi'
 PROGRAM = ROOT / 'assistant.py'
@@ -135,12 +140,87 @@ def description(value):
         return '当前电量 %.1f%%' % (value * 100 / 255)
     return MESSAGES[value]
 
-def launch(token='desktop'):
-    # No host, path, executable name or command is ever taken from a link.
-    if not re.fullmatch(r'desktop|[0-9a-f]{32}', token):
+def snapshot(result, token):
+    return '#uos2/' + str(int(time.time())) + '/' + str(result) + '/' + token
+
+def refresh_in_place(token):
+    """The URL handler never opens the browser, even if a read fails."""
+    if not re.fullmatch(r'[0-9a-f]{32}', token):
         return 2
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    expected_path = '/orochi/v1/' + token
+    expected_host = '%s:%d' % LOOPBACK
+
+    class Reply(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def valid(self):
+            return (self.path == expected_path and
+                    self.headers.get_all('Host') == [expected_host] and
+                    self.headers.get_all('Origin') == [ORIGIN] and
+                    time.monotonic() < self.server.deadline)
+
+        def reject(self):
+            self.send_response_only(403)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+        def allow(self):
+            self.send_header('Access-Control-Allow-Origin', ORIGIN)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Vary', 'Origin')
+            self.send_header('Connection', 'close')
+
+        def do_OPTIONS(self):
+            if not self.valid() or self.headers.get('Access-Control-Request-Method') != 'GET':
+                return self.reject()
+            self.send_response_only(204)
+            self.allow()
+            self.send_header('Access-Control-Allow-Methods', 'GET')
+            if self.headers.get('Access-Control-Request-Private-Network') == 'true':
+                self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.end_headers()
+
+        def do_GET(self):
+            if not self.valid() or self.server.done:
+                return self.reject()
+            self.server.done = True
+            data = snapshot(read_battery(), token).encode('ascii')
+            self.send_response_only(200)
+            self.allow()
+            self.send_header('Content-Type', 'text/plain; charset=us-ascii')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(data)
+
+    class OneRead(HTTPServer):
+        allow_reuse_address = True
+
+        def get_request(self):
+            sock, addr = super().get_request()
+            sock.settimeout(1.0)
+            return sock, addr
+
+        def handle_error(self, request, client_address):
+            # A cancelled tab or an interrupted preflight has no fallback launch.
+            pass
+
+    with OneRead(LOOPBACK, Reply) as server:
+        server.done = False
+        server.deadline = time.monotonic() + READ_WINDOW
+        while not server.done:
+            server.timeout = server.deadline - time.monotonic()
+            if server.timeout <= 0:
+                return 1
+            server.handle_request()
+    return 0
+
+def launch():
+    # Desktop entry only. No user-provided host, path or command.
     result = read_battery()
-    url = BASE + '#uos1/' + str(int(time.time())) + '/' + str(result) + '/' + token
+    url = BASE + snapshot(result, 'desktop')
     print(description(result), flush=True)
     # Do not wait for the browser itself to exit.
     for opener in (['xdg-open', url], ['gio', 'open', url]):
@@ -298,6 +378,18 @@ def install(add_rule=True):
         print('请用桌面图标重试，或检查系统默认浏览器设置。')
     return 0 if (ready or not add_rule) and linked else 1
 
+def update():
+    """Only replace our user-owned program. Leave desktop entries and udev intact."""
+    if (ROOT.is_symlink() or META.is_symlink() or not META.is_file()
+            or META.read_text(encoding='utf-8') != MARK or PROGRAM.is_symlink()
+            or not PROGRAM.is_file() or PROGRAM.stat().st_uid != os.geteuid()):
+        print('没有找到当前账户的助手，未改动任何文件。首次使用请按网页提示安装。')
+        return 1
+    write_file(PROGRAM, Path(__file__).read_bytes(), 0o700)
+    print('统信助手已更新至 v%s，设备权限和桌面快捷方式已保留。' % VERSION)
+    print('回到 v1.4 网页，点击「刷新电量」或「用统信助手读取电量」。')
+    return 0
+
 def uninstall():
     if ROOT.is_symlink() or not META.is_file() or META.read_text(encoding='utf-8') != MARK:
         print('未检测到本账户的安装记录。')
@@ -330,17 +422,19 @@ def main(args):
     if args == ['--open']:
         return launch()
     if len(args) == 2 and args[0] == '--uri':
-        match = re.fullmatch(SCHEME + r'://read/([0-9a-f]{32})/?', args[1])
-        return launch(match.group(1)) if match else 2
+        match = re.fullmatch(SCHEME + r'://refresh/([0-9a-f]{32})/?', args[1])
+        return refresh_in_place(match.group(1)) if match else 2
     if args == ['--check']:
         value = read_battery()
         print(description(value))
         return 0 if isinstance(value, int) else 1
+    if args == ['--update']:
+        return update()
     if args == ['--uninstall']:
         return uninstall()
     if args in ([], ['--install'], ['--user-only']):
         return install(args != ['--user-only'])
-    print('用法：--install / --user-only / --open / --check / --uninstall')
+    print('用法：--install / --update / --user-only / --open / --check / --uninstall')
     return 2
 
 # Local desktop icon, drawn from the same artwork as the web page.

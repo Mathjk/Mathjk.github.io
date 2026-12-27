@@ -3,14 +3,13 @@
 """Orochi V2 · UOS Desktop 20 (x86_64) · https://mathjk.github.io/orochi/
 
 Run once as the desktop user: python3 -I orochi-uos.py --install
-Update an existing copy: python3 -I orochi-uos-1.4.py --update
+Update an existing copy: python3 -I orochi-uos-1.5.py --update
 Remove: python3 -I ~/.local/share/mathjk-orochi/assistant.py --uninstall
 Battery only: python3 -I ~/.local/share/mathjk-orochi/assistant.py --check
 
-No persistent listener, background service, pip dependencies or remote installer.
-The sole device command is Razer GET_BATTERY for USB 1532:0094 interface 00.
-Only the desktop shortcut opens a website. Web refresh serves a single
-origin-checked result over loopback for up to 18 seconds, then exits.
+The user socket accepts authenticated local requests on loopback only.
+No background polling, automatic downloads or extra dependencies.
+A desktop fallback closes after 30 idle minutes on systems without systemd user sockets.
 Reference: docs.kernel.org/hid/hidraw.html and github.com/sanicxt/orochi-monitor
 """
 import fcntl
@@ -18,6 +17,8 @@ import os
 import platform
 import re
 import shutil
+import secrets
+import socket
 import stat
 import struct
 import subprocess
@@ -28,11 +29,10 @@ from functools import reduce
 from operator import xor
 from pathlib import Path
 
-VERSION = '1.4'
+VERSION = '1.5'
 ORIGIN = 'https://mathjk.github.io'
 BASE = ORIGIN + '/orochi/?uos=1&v=' + VERSION
-LOOPBACK = ('127.0.0.1', 28643)
-READ_WINDOW = 18.0
+LOOPBACK = ('127.0.0.1', 28644)
 HOME = Path.home()
 ROOT = HOME / '.local' / 'share' / 'mathjk-orochi'
 PROGRAM = ROOT / 'assistant.py'
@@ -140,87 +140,300 @@ def description(value):
         return '当前电量 %.1f%%' % (value * 100 / 255)
     return MESSAGES[value]
 
-def snapshot(result, token):
-    return '#uos2/' + str(int(time.time())) + '/' + str(result) + '/' + token
+# The socket belongs to the current user. systemd owns it while the reader is
+# asleep. Only a paired page on our HTTPS origin can ask for a reading.
+UNIT = 'mathjk-orochi'
+UNITS = CONFIG / 'systemd' / 'user'
+SOCKET = UNITS / (UNIT + '.socket')
+SERVICE = UNITS / (UNIT + '.service')
+UNIT_TAG = '# Managed by Mathjk Orochi for this user\n'
+CREDENTIAL = ROOT / '.pair-key'
+INVITATION = ROOT / '.pair-once'
+SESSION = ROOT / '.desktop-session'
+PAIR_SECONDS = 600
+SESSION_IDLE = 1800
+READY = '/orochi/v2/ready'
 
-def refresh_in_place(token):
-    """The URL handler never opens the browser, even if a read fails."""
-    if not re.fullmatch(r'[0-9a-f]{32}', token):
-        return 2
+def private_text(path):
+    # Shutdown or re-pairing can remove a file between its stat and open.
+    # Treat any missing or inaccessible credential as unauthorized.
+    try:
+        if not path.is_file() or path.is_symlink():
+            return ''
+        s = path.stat()
+        if s.st_uid != os.geteuid() or s.st_mode & 0o077:
+            return ''
+        return path.read_text(encoding='ascii').strip()
+    except (OSError, UnicodeError):
+        return ''
+
+def client_key():
+    current = private_text(CREDENTIAL)
+    if not re.fullmatch('[0-9a-f]{64}', current):
+        current = secrets.token_hex(32)
+        write_file(CREDENTIAL, current, 0o600)
+    return current
+
+def invite():
+    # Never put the reusable credential in a link, log, or shell command.
+    code = secrets.token_hex(24)
+    write_file(INVITATION, str(int(time.time())) + ' ' + code, 0o600)
+    return code
+
+def authorize(value):
+    if not re.fullmatch(r'[0-9a-f]{48}|[0-9a-f]{64}', value):
+        return None
+    if len(value) == 64:
+        saved = private_text(CREDENTIAL)
+        return '' if saved and secrets.compare_digest(value, saved) else None
+    ticket = private_text(INVITATION).split()
+    if len(ticket) != 2 or not ticket[0].isdigit() or not secrets.compare_digest(value, ticket[1]):
+        return None
+    if not 0 <= time.time() - int(ticket[0]) <= PAIR_SECONDS:
+        return None
+    INVITATION.unlink()
+    return client_key()
+
+def snapshot(result, token):
+    return '#uos3/' + str(int(time.time())) + '/' + str(result) + '/' + token
+
+def read_once():
+    # Serialize a desktop click and a browser refresh; never queue HID traffic.
+    handle = os.open(str(ROOT / '.read-lock'), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 'busy'
+        return read_battery()
+    finally:
+        os.close(handle)
+
+def inherited_socket():
+    if (os.environ.get('LISTEN_PID') != str(os.getpid()) or
+            os.environ.get('LISTEN_FDS') != '1'):
+        raise RuntimeError('需要由用户级套接字激活。')
+    sock = socket.socket(fileno=3)
+    if (sock.family != socket.AF_INET or sock.getsockname() != LOOPBACK or
+            not sock.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN)):
+        sock.close()
+        raise RuntimeError('本机连接地址不匹配。')
+    return sock
+
+def serve(inherited=None, session=None):
     from http.server import BaseHTTPRequestHandler, HTTPServer
-    expected_path = '/orochi/v1/' + token
     expected_host = '%s:%d' % LOOPBACK
+    activated = inherited is not None
+    idle = 2.0 if activated else SESSION_IDLE
 
     class Reply(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
-        def valid(self):
-            return (self.path == expected_path and
-                    self.headers.get_all('Host') == [expected_host] and
-                    self.headers.get_all('Origin') == [ORIGIN] and
-                    time.monotonic() < self.server.deadline)
+        def host_ok(self):
+            return (self.client_address[0] == '127.0.0.1'
+                    and self.headers.get_all('Host') == [expected_host])
 
-        def reject(self):
-            self.send_response_only(403)
-            self.send_header('Content-Length', '0')
-            self.end_headers()
+        def origin_ok(self):
+            return self.host_ok() and self.headers.get_all('Origin') == [ORIGIN]
 
-        def allow(self):
-            self.send_header('Access-Control-Allow-Origin', ORIGIN)
+        def reply(self, status, body='', key=None):
+            data = body.encode('ascii')
+            self.send_response_only(status)
+            if self.origin_ok():
+                self.send_header('Access-Control-Allow-Origin', ORIGIN)
+                self.send_header('Vary', 'Origin')
+                if self.command == 'OPTIONS' and status == 204:
+                    self.send_header('Access-Control-Allow-Methods', 'GET')
+                    self.send_header('Access-Control-Allow-Headers', 'X-Orochi-Key')
+                    self.send_header('Access-Control-Max-Age', '600')
+                    if self.headers.get('Access-Control-Request-Private-Network') == 'true':
+                        self.send_header('Access-Control-Allow-Private-Network', 'true')
+                if key:
+                    self.send_header('Access-Control-Expose-Headers', 'X-Orochi-Key')
+                    self.send_header('X-Orochi-Key', key)
             self.send_header('Cache-Control', 'no-store')
-            self.send_header('Vary', 'Origin')
-            self.send_header('Connection', 'close')
-
-        def do_OPTIONS(self):
-            if not self.valid() or self.headers.get('Access-Control-Request-Method') != 'GET':
-                return self.reject()
-            self.send_response_only(204)
-            self.allow()
-            self.send_header('Access-Control-Allow-Methods', 'GET')
-            if self.headers.get('Access-Control-Request-Private-Network') == 'true':
-                self.send_header('Access-Control-Allow-Private-Network', 'true')
-            self.end_headers()
-
-        def do_GET(self):
-            if not self.valid() or self.server.done:
-                return self.reject()
-            self.server.done = True
-            data = snapshot(read_battery(), token).encode('ascii')
-            self.send_response_only(200)
-            self.allow()
             self.send_header('Content-Type', 'text/plain; charset=us-ascii')
             self.send_header('Content-Length', str(len(data)))
             self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Connection', 'close')
             self.end_headers()
-            self.wfile.write(data)
+            if data:
+                self.wfile.write(data)
 
-    class OneRead(HTTPServer):
+        def do_HEAD(self):
+            # Local health test only. No device or credential access.
+            if self.host_ok() and self.path == READY and not self.headers.get('Origin'):
+                self.send_response_only(204)
+                self.send_header('X-Orochi-Version', VERSION)
+                self.send_header('X-Orochi-Mode', 'socket' if activated else 'session')
+                self.send_header('Connection', 'close')
+                self.end_headers()
+            else:
+                self.reply(403)
+
+        def request_id(self):
+            if self.origin_ok():
+                return re.fullmatch(r'/orochi/v2/read/([0-9a-f]{32})', self.path)
+            return None
+
+        def do_OPTIONS(self):
+            if self.request_id() and self.headers.get('Access-Control-Request-Method') == 'GET':
+                self.reply(204)
+            else:
+                self.reply(403)
+
+        def do_GET(self):
+            match = self.request_id()
+            if not match:
+                return self.reply(403)
+            keys = self.headers.get_all('X-Orochi-Key') or []
+            issued = authorize(keys[0]) if len(keys) == 1 else None
+            if issued is None:
+                return self.reply(401)
+            self.server.deadline = time.monotonic() + idle
+            try:
+                result = read_once()
+            except OSError:
+                result = 'io'
+            self.reply(200, snapshot(result, match.group(1)), issued)
+            self.server.deadline = time.monotonic() + idle
+
+    class LocalServer(HTTPServer):
         allow_reuse_address = True
 
         def get_request(self):
             sock, addr = super().get_request()
-            sock.settimeout(1.0)
+            sock.settimeout(1.5)
             return sock, addr
 
         def handle_error(self, request, client_address):
-            # A cancelled tab or an interrupted preflight has no fallback launch.
+            # Do not log headers, DOM tokens, or client disconnects.
             pass
 
-    with OneRead(LOOPBACK, Reply) as server:
-        server.done = False
-        server.deadline = time.monotonic() + READ_WINDOW
-        while not server.done:
+    with LocalServer(LOOPBACK, Reply, bind_and_activate=not activated) as server:
+        if activated:
+            server.socket.close()
+            server.socket = inherited
+        server.deadline = time.monotonic() + idle
+        while True:
+            if not activated and private_text(SESSION) != session:
+                break
             server.timeout = server.deadline - time.monotonic()
             if server.timeout <= 0:
-                return 1
+                break
             server.handle_request()
     return 0
 
+def check_service():
+    from http.client import HTTPConnection, HTTPException
+    conn = HTTPConnection(*LOOPBACK, timeout=1.8)
+    try:
+        conn.request('HEAD', READY)
+        answer = conn.getresponse()
+        if answer.status == 204 and answer.getheader('X-Orochi-Version') == VERSION:
+            return answer.getheader('X-Orochi-Mode')
+    except (OSError, HTTPException):
+        pass
+    finally:
+        conn.close()
+    return ''
+
+def unit_files():
+    return {
+        SOCKET: UNIT_TAG + (
+            '[Unit]\nDescription=Orochi V2 local battery request socket\n\n'
+            '[Socket]\nListenStream=127.0.0.1:28644\nAccept=no\nBacklog=8\n\n'
+            '[Install]\nWantedBy=sockets.target\n'),
+        SERVICE: UNIT_TAG + (
+            '[Unit]\nDescription=Orochi V2 on-demand battery reader\n'
+            'StartLimitIntervalSec=10\nStartLimitBurst=12\n\n'
+            '[Service]\nType=simple\nUMask=0077\nNoNewPrivileges=yes\n'
+            'ExecStart=/usr/bin/python3 -I "%h/.local/share/mathjk-orochi/assistant.py" --serve\n')
+    }
+
+def systemctl(*args):
+    return run(['systemctl', '--user'] + list(args), timeout=12)
+
+def owned_unit(path):
+    return not path.is_symlink() and path.is_file() and path.read_bytes().startswith(UNIT_TAG.encode())
+
+def stop_session():
+    if SESSION.is_file() and not SESSION.is_symlink():
+        SESSION.unlink()
+        check_service()  # wake any waiting session so it can exit immediately
+
+def enable_socket():
+    stop_session()
+    if not shutil.which('systemctl') or not systemctl('show', '-p', 'Version'):
+        return False
+    units = unit_files()
+    if any(p.is_symlink() or (p.exists() and not owned_unit(p)) for p in units):
+        print('已有其他同名用户单元，已保留原文件。')
+        return False
+    if owned_unit(SOCKET):
+        systemctl('stop', SOCKET.name, SERVICE.name)
+    for path, text in units.items():
+        write_file(path, text, 0o600)
+    if (systemctl('daemon-reload') and systemctl('enable', '--now', SOCKET.name)
+            and systemctl('is-active', '--quiet', SOCKET.name)):
+        for _ in range(3):
+            if check_service() == 'socket':
+                return True
+            time.sleep(0.25)
+    systemctl('disable', '--now', SOCKET.name)
+    systemctl('stop', SERVICE.name)
+    return False
+
+def remove_socket():
+    stop_session()
+    if owned_unit(SOCKET):
+        systemctl('disable', '--now', SOCKET.name)
+    if owned_unit(SERVICE):
+        systemctl('stop', SERVICE.name)
+    for path in (SOCKET, SERVICE):
+        if owned_unit(path):
+            path.unlink()
+    systemctl('daemon-reload')
+
+def desktop_session():
+    # Fallback for UOS sessions without a working systemd user bus. It only
+    # starts from the desktop icon. It never polls HID or starts on login.
+    if check_service() in ('socket', 'session'):
+        return True
+    session = secrets.token_hex(16)
+    write_file(SESSION, session, 0o600)
+    try:
+        subprocess.Popen(['/usr/bin/python3', '-I', str(PROGRAM), '--session', session],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return False
+    deadline = time.monotonic() + 3.0
+    while time.monotonic() < deadline:
+        time.sleep(0.1)
+        if check_service() in ('socket', 'session'):
+            return True
+    return False
+
+def configure_refresh():
+    try:
+        if enable_socket():
+            print('已启用本机按需读取。登录后用户级套接字自动就绪，空闲时读取进程退出。')
+            return True
+    except OSError as exc:
+        print('按需启动不可用：', exc)
+    print('改用桌面会话模式。每次登录后从桌面图标打开，空闲 30 分钟后助手退出。')
+    return False
+
 def launch():
     # Desktop entry only. No user-provided host, path or command.
-    result = read_battery()
-    url = BASE + snapshot(result, 'desktop')
+    online = desktop_session()
+    result = read_once()
+    # This invitation can be redeemed once, on the first refresh. The URL
+    # fragment isn't sent to Pages. It is erased from the location by the page.
+    suffix = '/' + invite() if online else '/offline'
+    url = BASE + snapshot(result, 'desktop') + suffix
     print(description(result), flush=True)
     # Do not wait for the browser itself to exit.
     for opener in (['xdg-open', url], ['gio', 'open', url]):
@@ -246,14 +459,13 @@ def desktop_dir():
             return directory
     return HOME / 'Desktop'
 
-def desktop_file(handler=False):
+def desktop_file():
     # Quote the file path using the freedesktop Exec syntax, not shell syntax.
     script = str(PROGRAM)
     if any(ch in script for ch in '\r\n"\\$' + chr(96)):
         raise RuntimeError('主目录路径含桌面启动器不支持的特殊字符。')
-    args = '--uri %u' if handler else '--open'
-    exec_line = '/usr/bin/python3 -I "' + script.replace('%', '%%') + '" ' + args
-    extra = 'NoDisplay=true\nMimeType=' + MIME + ';\n' if handler else 'Categories=Utility;\n'
+    exec_line = '/usr/bin/python3 -I "' + script.replace('%', '%%') + '" --open'
+    extra = 'Categories=Utility;\n'
     return ('[Desktop Entry]\nType=Application\nVersion=1.0\nX-Mathjk-Orochi=true\n'
             'Name=八岐大蛇电量\nComment=读取一次电量并打开 Hello Kitty 鼠标页面\n'
             'Terminal=false\nStartupNotify=false\nIcon=' + str(ICON) +
@@ -311,17 +523,13 @@ def configure_rule(action):
         print('设备规则未完成：', exc)
         return False
 
-def set_handler():
-    # Do not replace a pre-existing third-party handler.
-    previous = run(['xdg-mime', 'query', 'default', MIME], capture=True)
-    if previous and previous != HANDLER:
-        print('该链接类型已被其他程序使用，保留原设置。请使用桌面图标。')
-        return False
-    run(['update-desktop-database', APPS])
-    run(['xdg-mime', 'default', HANDLER, MIME])
-    if run(['xdg-mime', 'query', 'default', MIME], capture=True) == HANDLER:
-        return True
-    return run(['gio', 'mime', MIME, HANDLER])
+def retire_handler():
+    # Only remove our legacy external-scheme registration, never browser policy.
+    old = APPS / HANDLER
+    if ours(old):
+        clear_handler()
+        old.unlink()
+        run(['update-desktop-database', APPS])
 
 def clear_handler():
     # Remove only this desktop ID on this private scheme. Keep all other data.
@@ -350,22 +558,22 @@ def install(add_rule=True):
             (not META.is_file() or META.read_text(encoding='utf-8') != MARK)):
         raise RuntimeError('配置目录已存在且不属于本工具，未覆盖。')
     desktop = desktop_dir()
-    paths = [desktop / APP_ID, APPS / APP_ID, APPS / HANDLER]
+    paths = [desktop / APP_ID, APPS / APP_ID]
     for path in paths:
         if path.is_symlink() or (path.exists() and not ours(path)):
             raise RuntimeError('已保留同名文件：' + str(path))
-    normal, handler = desktop_file(), desktop_file(True)
+    normal = desktop_file()
     ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
     write_file(META, MARK, 0o600)
     write_file(PROGRAM, Path(__file__).read_bytes(), 0o700)
     write_file(ICON, ART, 0o644)
     write_file(paths[0], normal, 0o755)
     write_file(paths[1], normal, 0o644)
-    write_file(paths[2], handler, 0o644)
     run(['gio', 'set', paths[0], 'metadata::trusted', 'true'])
     print('已创建桌面快捷方式「八岐大蛇电量」。')
-    linked = set_handler()
-    print('网页唤起已登记。' if linked else '未能确认网页唤起注册，请先使用桌面快捷方式。')
+    retire_handler()
+    run(['update-desktop-database', APPS])
+    configure_refresh()
     ready = configure_rule('add') if add_rule else False
     if ready:
         print('设备权限规则已就绪，重新插拔接收器后生效。')
@@ -376,18 +584,20 @@ def install(add_rule=True):
     print('卸载命令：python3 -I "$HOME/.local/share/mathjk-orochi/assistant.py" --uninstall')
     if launch():
         print('请用桌面图标重试，或检查系统默认浏览器设置。')
-    return 0 if (ready or not add_rule) and linked else 1
+    return 0 if (ready or not add_rule) else 1
 
 def update():
-    """Only replace our user-owned program. Leave desktop entries and udev intact."""
+    """Update the user helper and activation method, keeping the icon and udev rule."""
     if (ROOT.is_symlink() or META.is_symlink() or not META.is_file()
             or META.read_text(encoding='utf-8') != MARK or PROGRAM.is_symlink()
             or not PROGRAM.is_file() or PROGRAM.stat().st_uid != os.geteuid()):
         print('没有找到当前账户的助手，未改动任何文件。首次使用请按网页提示安装。')
         return 1
     write_file(PROGRAM, Path(__file__).read_bytes(), 0o700)
+    configure_refresh()
+    retire_handler()
     print('统信助手已更新至 v%s，设备权限和桌面快捷方式已保留。' % VERSION)
-    print('回到 v1.4 网页，点击「刷新电量」或「用统信助手读取电量」。')
+    print('请从桌面打开一次「八岐大蛇电量」，在新页面点击「刷新电量」完成配对。')
     return 0
 
 def uninstall():
@@ -397,12 +607,13 @@ def uninstall():
     if not configure_rule('remove'):
         print('未能删除本工具的设备规则，已保留配置，方便稍后再试。')
         return 1
-    clear_handler()
-    for path in (desktop_dir() / APP_ID, APPS / APP_ID, APPS / HANDLER):
+    remove_socket()
+    retire_handler()
+    for path in (desktop_dir() / APP_ID, APPS / APP_ID):
         if ours(path):
             path.unlink()
     run(['update-desktop-database', APPS])
-    for path in [ICON, PROGRAM, META]:
+    for path in [ICON, PROGRAM, CREDENTIAL, INVITATION, SESSION, ROOT / '.read-lock', META]:
         if path.is_file() and not path.is_symlink():
             path.unlink()
     try:
@@ -421,9 +632,15 @@ def main(args):
         return 1
     if args == ['--open']:
         return launch()
-    if len(args) == 2 and args[0] == '--uri':
-        match = re.fullmatch(SCHEME + r'://refresh/([0-9a-f]{32})/?', args[1])
-        return refresh_in_place(match.group(1)) if match else 2
+    if args == ['--serve']:
+        return serve(inherited_socket())
+    if len(args) == 2 and args[0] == '--session':
+        if re.fullmatch('[0-9a-f]{32}', args[1]) and private_text(SESSION) == args[1]:
+            return serve(session=args[1])
+        return 2
+    if args == ['--status']:
+        print('v' + VERSION, check_service() or '本机服务未连接，可从桌面图标重试')
+        return 0
     if args == ['--check']:
         value = read_battery()
         print(description(value))
@@ -434,7 +651,7 @@ def main(args):
         return uninstall()
     if args in ([], ['--install'], ['--user-only']):
         return install(args != ['--user-only'])
-    print('用法：--install / --update / --user-only / --open / --check / --uninstall')
+    print('用法：--install / --update / --user-only / --open / --check / --status / --uninstall')
     return 2
 
 # Local desktop icon, drawn from the same artwork as the web page.

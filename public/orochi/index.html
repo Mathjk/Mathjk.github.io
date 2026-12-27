@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f8f7f8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-K1T7e7fozZb75Jpjkm5fm13eNgr1nLJGMJlRZa4WSR8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bfZ7sfkJhMG0mWXTlgFMHxn5RdG9dEb5TfUUZ/wbKkg='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>八岐大蛇 V2 · 鼠标电量检测</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%2329252d'/%3E%3Cg fill='none' stroke='%23ffb5cb' stroke-width='3.3'%3E%3Crect x='13' y='8' rx='11' width='22' height='32'/%3E%3Cpath d='M24 15v7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -115,6 +115,14 @@ dialog::backdrop{background:#24202a55;backdrop-filter:blur(3px)}
 dialog h2{font-size:21px}
 dialog h3{font-size:15px;margin:20px 0 4px}
 dialog p{font-size:14px;color:#625c69}
+.linux-check{margin:0 0 18px;padding:17px 18px;background:#fcf7fa;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.linux-check h3{margin:0 0 5px;font-size:15px}
+.linux-check p{color:#635565;margin:6px 0}
+.linux-check code{font:13px var(--mono);color:#67384b}
+.linux-check details{margin-top:12px;border-color:#e8dce3}
+.linux-check summary{padding-bottom:0;color:#843250;font-size:14px}
+.linux-check pre{margin:8px 0;background:#fff;max-height:295px}
+.linux-check .copy{background:#fff;margin:1px 0 6px}
 dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 @keyframes blink{from{opacity:.3}to{opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -168,7 +176,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 </svg>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.1</span></div>
+  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.2</span></div>
   <button class="textbtn" id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>使用帮助</button>
 </header>
 <main>
@@ -354,6 +362,31 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
     <div class="step" id="auth"><div class="chip"><svg class="icon" aria-hidden="true"><use id="authIcon" href="#i-plug"/></svg></div><div><b id="authLabel">接收器授权</b><p>等待选择</p></div></div>
     <div class="step" id="query"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></div><div><b>电量读取</b><p>尚未读取</p></div></div>
   </div>
+  <section id="linuxCheck" class="linux-check" hidden aria-labelledby="linuxTitle">
+    <h3 id="linuxTitle">Linux 设备访问检查</h3>
+    <p>网页已获得授权。若浏览器支持设备日志，可在新标签页打开 <code id="deviceLogUrl">chrome://device-log</code>，查找刚才带 <code>hidraw</code> 的错误。<code>FILE_ERROR_ACCESS_DENIED</code> 表示浏览器进程访问设备时被拒绝。</p>
+    <details id="terminalHelp"><summary>检查当前用户权限（含统信 UOS）<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <p>在接收器所在电脑上打开「终端」，用普通账户运行下方命令。只检查八岐大蛇 V2 的 USB 设备节点，不读取鼠标输入，不改权限，无需 sudo 或开发者模式。</p>
+      <pre id="linuxCommand" tabindex="0">(
+found=0
+for d in /sys/class/hidraw/hidraw*; do
+  [ -r "$d/device/uevent" ] || continue
+  grep -Eiq '^HID_ID=0*3:0*1532:0*(94|e0)$' "$d/device/uevent" || continue
+  found=1
+  n=/dev/${d##*/}
+  r=no
+  w=no
+  [ -r "$n" ] &amp;&amp; r=yes
+  [ -w "$n" ] &amp;&amp; w=yes
+  i=$(cat "$d/device/../bInterfaceNumber" 2>/dev/null)
+  printf '%s  interface=%s  read=%s  write=%s\n' "$n" "${i:-?}" "$r" "$w"
+done
+[ "$found" = 1 ] || echo 'Orochi V2 USB: not visible'
+)</pre>
+      <button class="copy" id="copyCommand"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="commandLabel" aria-live="polite">复制检查命令</span></button>
+      <p>重点看 <code>interface=00</code>。若全部为 <code>read=no</code>，当前账户无法读取这些设备。若有读写权限但仍打不开，需排查浏览器的设备访问限制。<code>not visible</code> 表示系统环境未找到匹配的 USB 设备节点。</p>
+    </details>
+  </section>
   <details id="details"><summary>查看诊断记录<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary><pre id="log" tabindex="0"></pre></details>
 </section>
 </main>
@@ -369,14 +402,14 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
   <h3>接收器列表是空的？</h3>
   <p>本页查找八岐大蛇 V2 的两种 2.4 GHz 接收器（1532:0094 和 1532:00E0）。可以重新插拔接收器再试。浏览器也可能隐藏了设备接口。</p>
   <h3>已经授权，为什么读不到？</h3>
-  <p>选择接收器只表示允许网页尝试连接。若所有接口都未打开，请用最新版桌面 Edge 或 Chrome 直接打开本页，退出其他鼠标工具后重试。若浏览器仍限制了控制接口，可尝试蓝牙。无需更改安全设置。</p>
+  <p>选择接收器只表示允许网页尝试连接。若所有接口都未打开，请查看「连接诊断」。Linux 还需要当前用户和浏览器有权访问接收器的 hidraw 节点。若电脑支持网页蓝牙，也可以尝试蓝牙模式。</p>
   <h3>怎样用蓝牙查看？</h3>
   <p>先将鼠标底部开关拨到蓝牙标志。首次配对时同时按住两个侧键和滚轮下方的 DPI 键约 3 秒，在系统蓝牙设置中选择 Razer Orochi V2。回到本页，选「蓝牙」，再点击读取并选择鼠标。测试期间不需要拔掉 USB 接收器。</p>
-  <p>蓝牙模式只读标准电池服务，部分浏览器无法访问。若选择框里没有鼠标，也可以在 Windows 设置的「蓝牙和设备」中查看已连接鼠标旁的电量。</p>
+  <p>蓝牙模式只读标准电池服务，部分系统或浏览器无法访问。如果页面没有提供 Web Bluetooth，可在系统蓝牙设置中查看已连接鼠标是否显示电量。</p>
   <h3>会一直读取吗？</h3>
   <p>不会。打开页面时，已授权的 2.4G 接收器会尝试读取一次。蓝牙只在你点读取按钮时连接。两种方式都会在读完后释放网页连接。可在浏览器的网站设置中撤销授权。</p>
   <h3>诊断会记录什么？</h3>
-  <p>只在当前页面保留系统类型、浏览器版本、接收器型号编号、接口信息和检测结果，不记录蓝牙地址、序列号、按键或指针轨迹。点击「复制诊断」才会写入剪贴板。</p>
+  <p>只在当前页面保留系统类型、浏览器版本、接收器型号编号、接口信息和检测结果，不记录蓝牙地址、序列号、按键或指针轨迹。只有点击复制按钮时，才会把对应内容写入剪贴板。</p>
 </dialog>
 <script>
 'use strict';
@@ -398,7 +431,7 @@ const engine = Number(navigator.userAgentData?.brands?.find(b => b.brand === 'Ch
   navigator.userAgent.match(/(?:Chrome|Chromium)\/(\d+)/)?.[1] || 0);
 const oldWindows = platform === 'Windows' && engine > 0 && engine < 117;
 const upgradeHint = '当前浏览器使用旧版内核，请用最新版桌面 Edge 或 Chrome 直接打开本页重试。';
-const logLines = ['Orochi V2 / 1.1 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
+const logLines = ['Orochi V2 / 1.2 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
   (engine ? ' · Chromium ' + engine : '') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
 let transport = 'usb';
 let bluetoothMouse = null;
@@ -593,10 +626,14 @@ async function measure(run) {
   }
   report();
   if (!counts.opened) {
-    const tip = oldWindows ? upgradeHint : '请先退出其他鼠标工具，再插拔接收器重试。若仍失败，可切换到蓝牙测试。';
+    const linux = platform === 'Linux';
+    $('linuxCheck').hidden = !linux;
+    const tip = linux ? '请看下方的 Linux 设备访问检查，无需重复授权。' :
+      oldWindows ? upgradeHint : '请先退出其他鼠标工具，再插拔接收器重试。若仍失败，可切换到蓝牙测试。';
     state('未打开','已授权，但 ' + channels.length + ' 个接口都未打开。' + tip,'warn');
     step('query','未能打开接口','warn');
-    log('尚未发出电量查询。' + (oldWindows ? upgradeHint : '系统、设备占用或浏览器限制均可能导致打开失败。'));
+    log('尚未发出电量查询。' + (linux ? '请检查 Linux 的 hidraw 访问权限和浏览器限制。' :
+      oldWindows ? upgradeHint : '系统、设备占用或浏览器限制均可能导致打开失败。'));
     return false;
   }
   if (!counts.sent && !reasons.has('blocked') && !reasons.has('timeout')) {
@@ -614,6 +651,7 @@ async function measure(run) {
 
 async function start(select = false, restore = false) {
   if (running) return;
+  $('linuxCheck').hidden = true;
   const run = ++generation;
   let success = false;
   running = true;
@@ -666,6 +704,7 @@ async function start(select = false, restore = false) {
   }
 }
 function resetConnection() {
+  $('linuxCheck').hidden = true;
   generation++;
   running = false;
   devices = [];
@@ -779,6 +818,7 @@ async function readBluetooth(select) {
 }
 function switchMode(next, restore = false) {
   if (running) return;
+  $('linuxCheck').hidden = true;
   transport = next;
   const ble = next === 'bt';
   $('usbMode').setAttribute('aria-pressed',String(!ble));
@@ -793,6 +833,7 @@ function switchMode(next, restore = false) {
   log('连接方式 · ' + (ble ? '蓝牙' : '2.4G 接收器') + ' / ' + api);
   if (!isSecureContext || !(ble ? navigator.bluetooth?.requestDevice : navigator.hid?.requestDevice)) {
     const message = !isSecureContext ? '请通过 HTTPS 地址打开此页。' :
+      ble && platform === 'Linux' ? '此浏览器没有提供 Web Bluetooth。可以在系统蓝牙设置里查看是否显示电量，或返回 2.4G 模式。' :
       '当前浏览器没有提供 ' + api + '。请在电脑上使用新版 Edge 或 Chrome 打开此页。';
     state('不可用',message,'warn');
     step('browser',isSecureContext ? '缺少 ' + api : '非安全页面','warn');
@@ -849,6 +890,25 @@ $('copy').addEventListener('click',async () => {
   },2600);
 });
 function init() {
+  if (/Edg\//.test(navigator.userAgent)) $('deviceLogUrl').textContent = 'edge://device-log';
+  let commandTimer;
+  $('copyCommand').addEventListener('click',async () => {
+    clearTimeout(commandTimer);
+    const block = $('linuxCommand');
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      $('commandLabel').textContent = '已复制检查命令';
+    } catch {
+      block.focus();
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      $('commandLabel').textContent = '已选中，请手动复制';
+    }
+    commandTimer = setTimeout(() => { $('commandLabel').textContent = '复制检查命令'; },2600);
+  });
   navigator.hid?.addEventListener('disconnect',e => {
     if (!devices.includes(e.device)) return;
     if (transport === 'usb') resetConnection();

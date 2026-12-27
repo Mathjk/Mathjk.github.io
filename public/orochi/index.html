@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8f7f8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-xB+fMhDBbQPmb3axN41URLtJ1qX5IM4njoU+X7HUQlE='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>八岐大蛇 V2 · 鼠标电量检测</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%2329252d'/%3E%3Cg fill='none' stroke='%23ffb5cb' stroke-width='3.3'%3E%3Crect x='13' y='8' rx='11' width='22' height='32'/%3E%3Cpath d='M24 15v7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--ink:#28242c;--sub:#746e78;--line:#e9e6ea;--pink:#bf3560;--green:#147453;--amber:#9c5613;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7f7f9;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+button,a,summary{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:0;background:transparent;padding:0;transition:background .16s,color .16s,transform .16s}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #af3463;outline-offset:4px}
+a{text-decoration:none}
+h1,h2,p,pre{margin:0}
+.icon{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.wrap{max-width:1016px;width:100%;margin:0 auto;padding:0 32px 30px}
+header,footer,.row,.brand,.textbtn,.status,.step,.actions,.section-name,.label,.chip,.copy{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:12px}
+header{height:106px}
+.brand{gap:12px;font-size:19px;font-weight:680;letter-spacing:-.3px}
+.brandmark{background:var(--ink);color:#ffc4d4;border-radius:12px;width:37px;height:37px;display:grid;place-items:center}
+.brandmark .icon{width:25px;height:25px;stroke-width:1.9}
+.tag{font:13px var(--mono);color:var(--sub);border-left:1px solid #d9d5db;padding-left:14px;margin-left:2px}
+.textbtn,.copy,footer a{gap:7px;font-size:14px;color:#5c5662;font-weight:500;display:inline-flex;align-items:center}
+.textbtn:hover,.copy:hover,footer a:hover{color:var(--pink)}
+.textbtn{padding:8px 5px}
+.box{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 4px 12px #24172e03,0 12px 36px #24172e05}
+.hero{display:grid;grid-template-columns:43% 1fr;overflow:hidden}
+.preview{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 38% 19%,#fff2f4,#fbe1e8 55%,#f6ceda 110%)}
+.preview:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#bb718839 .85px,transparent .95px);background-position:center;background-size:18px 18px;z-index:-2}
+.orbit{position:absolute;width:87%;aspect-ratio:1;border:1px solid #ffffffa6;border-radius:50%;box-shadow:0 0 0 42px #ffffff14,0 0 0 43px #ffffff62;z-index:-1}
+.orbit:after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffffcc}
+.model{height:86%;width:94%;max-height:388px;position:absolute;overflow:visible;filter:drop-shadow(4px 16px 15px #8d3a5033) drop-shadow(3px 5px 3px #94446024);transition:transform .5s}
+.label,.serial{position:absolute;bottom:21px;font:12px var(--mono);color:#835262}
+.label{gap:7px;left:25px}
+.serial{right:25px;letter-spacing:.05em}
+.label:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#f5a4ba;border:1px solid #cd839b;box-shadow:0 0 0 2px #fff8}
+.content{padding:45px 46px 33px;min-width:0}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;font-weight:690;letter-spacing:-1.1px}
+.status{font-size:13px;line-height:1.6;color:#65606b;background:#f3f2f5;border-radius:30px;gap:7px;white-space:nowrap;padding:5px 11px}
+.status:before{content:"";display:block;background:currentColor;border-radius:50%;width:7px;height:7px;opacity:.8}
+.status[data-tone=ok]{color:#126e52;background:#e4f6ef}
+.status[data-tone=warn]{color:var(--amber);background:#fff3e2}
+.status[data-tone=busy]{color:var(--pink);background:#fce9f0}
+.status[data-tone=busy]:before{animation:blink 1s linear infinite alternate}
+.subtitle{color:var(--sub);margin-top:7px;font-size:14px}
+.readout{margin:31px 0 29px}
+.level{display:flex;align-items:baseline;gap:5px;font-size:76px;line-height:1;font-weight:630;letter-spacing:-4px;font-variant-numeric:tabular-nums;min-height:1em}
+.level:has(#percent:empty){align-items:center}
+#percent:empty{width:88px;height:1em;display:inline-block;background:linear-gradient(90deg,#39333c 0 43%,transparent 43% 57%,#39333c 57% 100%) center/100% 9px no-repeat}
+.unit{color:var(--sub);font-weight:500;font-size:31px;letter-spacing:0;margin-left:3px}
+.level small{font-size:14px;font-weight:400;letter-spacing:0;color:var(--sub);margin-left:10px}
+.meter{display:flex;gap:4px;margin-top:17px}
+.meter span{height:10px;background:#eeecf0;border-radius:3px;flex:1;transition:background .3s}
+.meter span.on{background:#2e9b7b}
+.meter.low span.on{background:#d97724}
+.actions{gap:10px}
+.primary,.secondary{height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.primary{flex:1;color:#fff;background:#2c2730;font-size:16px;box-shadow:0 3px 6px #2c273012}
+.primary .icon{width:21px;height:21px;color:#ffc1d3}
+.primary:not(:disabled):hover{background:#463a48}
+.primary:not(:disabled):active{transform:translateY(1px)}
+.primary:disabled{background:#716a76}
+.primary[aria-busy=true] .icon{animation:spin 1.2s linear infinite}
+.secondary,.copy{border:1px solid #e6e2e8;padding:0 15px}
+.secondary:hover,.copy:hover{background:#fbf8fa}
+.hint{color:#6e6974;font-size:14px;margin-top:15px;line-height:1.7;min-height:3.4em;overflow-wrap:anywhere}
+.hint.warn{color:#884b1b}
+.diagnostics{margin-top:22px;padding:23px 30px 0;border-radius:20px}
+h2{font-weight:650;font-size:17px}
+.section-name{gap:9px}
+.section-name>.icon{width:21px;height:21px}
+.copy{height:33px;font-size:13px;border-radius:9px;padding:0 11px}
+.copy .icon{width:15px;height:15px}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;margin:19px 0 22px}
+.step{gap:13px;min-width:0;position:relative}
+.step+.step{border-left:1px solid var(--line);padding-left:12%}
+.step b{display:block;font-size:14px;font-weight:570}
+.step p{font-size:13px;color:var(--sub);margin-top:1px}
+.chip{width:36px;height:36px;flex:none;background:#f5f4f7;color:#837d8a;border-radius:50%;justify-content:center}
+.step[data-tone=ok] .chip{background:#e4f6ef;color:var(--green)}
+.step[data-tone=ok] p{color:var(--green)}
+.step[data-tone=warn] .chip{background:#fff1dc;color:var(--amber)}
+.step[data-tone=warn] p{color:var(--amber)}
+.step[data-tone=busy] .chip{background:#fce9f0;color:var(--pink)}
+details{border-top:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;color:var(--sub);font-size:13px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .icon{transition:transform .2s;width:17px}
+details[open] summary .icon{transform:rotate(180deg)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:245px;overflow:auto;user-select:text;background:#f8f7fa;border-radius:12px;font:12px/1.85 var(--mono);padding:14px 16px;margin:0 0 20px;color:#4e4754}
+footer{font-size:13px;color:#78737e;margin-top:22px;padding:0 5px}
+footer span{display:flex;align-items:center;gap:6px}
+footer .icon{width:16px;height:16px}
+footer a{font-size:13px;color:inherit;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:22px;background:#fff;color:inherit;padding:28px;width:min(460px,92vw);max-height:88dvh;box-shadow:0 26px 70px #1b102a24}
+dialog::backdrop{background:#24202a55;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px}
+dialog h3{font-size:15px;margin:20px 0 4px}
+dialog p{font-size:14px;color:#625c69}
+dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
+@keyframes blink{from{opacity:.3}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){
+  .wrap{padding:0 22px 24px}header{height:83px}
+  .hero{grid-template-columns:40% 1fr}
+  .content{padding:35px 28px 25px}.readout{margin:26px 0}.level{font-size:66px}
+  .steps .step+.step{padding-left:8%}
+}
+@media(max-width:720px){
+  .wrap{max-width:540px;padding:0 16px 24px}header{height:72px}
+  .brand{font-size:17px;gap:9px}.brandmark{width:33px;height:33px;border-radius:10px}
+  .brandmark .icon{width:23px}.tag{display:none}
+  .hero{display:block}.box{border-radius:19px}
+  .preview{height:clamp(183px,53vw,233px)}.model{height:99%;transform:rotate(10deg)}
+  .orbit{width:58%}.label,.serial{font-size:10px;bottom:14px}.label{left:16px}.serial{right:16px}
+  .content{padding:23px 22px 17px}h1{font-size:26px}.status{font-size:12px;padding:4px 10px}
+  .subtitle,.hint{font-size:13px}.subtitle{margin-top:4px}.hint{margin-top:11px}
+  .readout{margin:19px 0 21px}.level{font-size:57px}.unit{font-size:24px}
+  #percent:empty{width:65px;background-size:100% 7px}
+  .meter{gap:3px;margin-top:10px}.meter span{height:8px}
+  .primary,.secondary{height:48px;font-size:15px;border-radius:12px}
+  .diagnostics{margin-top:16px;padding:18px 21px 0}.steps{display:flex;flex-direction:column;gap:14px;margin:17px 0}
+  .steps .step+.step{border:0;padding:0}.chip{width:30px;height:30px}.chip .icon{width:16px;height:16px}
+  .step{gap:9px}.step div:last-child{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1}.step p{text-align:right}
+  footer{font-size:12px;margin-top:16px}footer a{font-size:12px}
+}
+@media(max-width:380px){.content,.diagnostics{padding-left:15px;padding-right:15px}h1{font-size:22px}.textbtn{font-size:13px}.row{gap:6px}.secondary{padding:0 10px}.primary{font-size:14px;gap:6px}.serial{right:10px}.label{left:10px}footer{gap:6px;padding:0}footer span{gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5.25" y="2" width="13.5" height="20" rx="6.75"/><path d="M12 6v4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.1.8-1.7 1.1-1.7 2.2M12 17h.01"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="m14 7 4-4m-1 7 4-4M10 5l9 9M11 6l-5 5a5 5 0 0 0 7 7l5-5M6 18l-4 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4L3 9m0-5v5h5M4 14a8.2 8.2 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="i-browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.01m2.8 0h.01"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="6.5" height="11" width="17" rx="2"/><path d="M22 10.5v3M6 10v4m4-4v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">WebHID</span></div>
+  <button class="textbtn" id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>使用帮助</button>
+</header>
+<main>
+<section class="hero box" aria-labelledby="product">
+  <div class="preview" aria-hidden="true">
+    <div class="orbit"></div>
+    <svg class="model" viewBox="0 0 380 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rim" x2="1" y2=".75"><stop stop-color="#fdced8"/><stop offset=".44" stop-color="#dc8198"/><stop offset="1" stop-color="#a9556f"/></linearGradient>
+        <radialGradient id="shell" cx=".39" cy=".34" r=".69" gradientTransform="translate(0 -.05) scale(1 1.14)">
+          <stop stop-color="#ffd1dc"/><stop offset=".54" stop-color="#ffbbce"/><stop offset=".8" stop-color="#fba4bd"/><stop offset=".94" stop-color="#ee91aa"/><stop offset="1" stop-color="#da7991"/>
+        </radialGradient>
+        <linearGradient id="gloss" x1="0" y1=".15" x2="1" y2=".25">
+          <stop stop-color="#fff" stop-opacity=".82"/><stop offset=".08" stop-color="#fff" stop-opacity=".2"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-color="#eb7da6" stop-opacity=".18"/><stop offset="1" stop-color="#b0375d" stop-opacity=".25"/>
+        </linearGradient>
+        <linearGradient id="wheel" x2="1" y2="0"><stop stop-color="#ddd6d9"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#fcf7fa"/><stop offset=".8" stop-color="#e6dee2"/><stop offset="1" stop-color="#c2aab4"/></linearGradient>
+        <linearGradient id="groove" x2="0" y2="1"><stop stop-color="#9e4a65"/><stop offset=".6" stop-color="#d57b94"/><stop offset="1" stop-color="#ed99af"/></linearGradient>
+        <linearGradient id="tip" x2="0" y2="1"><stop stop-color="#ffdae5"/><stop offset="1" stop-color="#f5a1b9"/></linearGradient>
+        <pattern id="tread" width="8" height="5.7" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="#8f7480" stroke-opacity=".49" stroke-width="1.3"/><path d="M0 2.4h8" stroke="white" stroke-opacity=".95"/></pattern>
+        <path id="shape" d="M190 33 C212 33 238 34 252 45 C270 60 271 95 278 136 C285 174 296 203 295 242 C294 303 254 364 190 364 C126 364 86 303 85 242 C84 203 97 164 102 136 C109 95 110 60 128 45 C142 34 168 33 190 33Z"/>
+      </defs>
+      <g transform="rotate(16 190 198)">
+        <use href="#shape" fill="url(#rim)" stroke="#c4788e" stroke-width="2" transform="translate(0 5)"/>
+        <path d="M99 127q-9 23-10 41l14 1 9-40zM88 175q-6 23-5 44l15 1 6-44z" fill="#c36a83" stroke="#b86480" stroke-width="2"/>
+        <path d="M100 125q-9 23-10 41l14 1 9-40zM89 173q-6 23-5 44l15 1 6-44z" fill="#ffeff4" stroke="#fff6f7" stroke-width="1.3"/>
+        <use href="#shape" fill="url(#shell)" stroke="#ea9bb1" stroke-width="1.8"/>
+        <use href="#shape" fill="url(#gloss)"/>
+        <path d="M87 237c8 57 39 113 103 116s94-57 103-116c2 55-38 127-103 127S85 303 87 237" fill="#bc617f" opacity=".13"/>
+        <path d="M94 206q9-51 18-113c5-40 14-56 62-57M207 36q46 0 54 31" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".58"/>
+        <path d="M189 33v113" stroke="#b8627c" stroke-width="2"/>
+        <path d="M191 34v109" stroke="#ffe8ed" stroke-width="1.2"/>
+        <path d="M170 34q3 45 3 75c0 20 6 31 17 37 11-6 17-17 17-37q0-30 3-75" fill="url(#groove)" stroke="#d78499" stroke-width="1.5"/>
+        <path d="M174 35h32l-3 72c-1 20-4 29-13 34-9-5-12-14-13-34Z" fill="#ee9ab3"/>
+        <rect x="176.5" y="51" width="27" height="72" rx="13.5" fill="#78465b"/>
+        <rect x="179" y="53" width="22" height="67" rx="10" fill="url(#wheel)"/>
+        <rect x="180" y="55" width="20" height="63" rx="8" fill="url(#tread)"/>
+        <path d="M190 147v14" stroke="#e394ac" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="190" cy="154" r="2.2" fill="#bd7589"/>
+        <rect x="180.5" y="167" width="19" height="30" rx="9.5" fill="#c8708b" stroke="#ffaebe" stroke-width="2"/>
+        <rect x="182" y="168" width="16" height="26" rx="8" fill="url(#tip)" stroke="#ffd0dd" stroke-width=".9"/>
+        <g transform="translate(190 274)" stroke="#cf7694" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".68">
+          <path id="swirl" d="M-5-7c-10-3-12-17-2-17 8 0 0 13 7 14 9 1 1-19 11-16m-8 24 8-10m-11 6 5 6"/>
+          <use href="#swirl" transform="rotate(120)"/><use href="#swirl" transform="rotate(240)"/>
+        </g>
+      </g>
+    </svg>
+    <span class="label">QUARTZ</span><span class="serial">RZ01-0373</span>
+  </div>
+  <div class="content">
+    <div class="row"><h1 id="product">Razer Orochi V2</h1><span id="status" class="status" role="status">未连接</span></div>
+    <p class="subtitle">雷蛇八岐大蛇 V2 · 2.4 GHz 无线接收器</p>
+    <div class="readout">
+      <div class="level" aria-hidden="true"><span id="percent"></span><span class="unit">%</span><small>剩余电量</small></div>
+      <div id="meter" class="meter" role="meter" aria-label="剩余电量" aria-valuemin="0" aria-valuemax="100" aria-valuetext="尚未读取"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="read" disabled><svg class="icon" aria-hidden="true"><use id="buttonIcon" href="#i-plug"/></svg><span id="action">连接鼠标并读取电量</span></button>
+      <button class="secondary" id="choose" title="重新选择接收器" hidden>重选设备</button>
+    </div>
+    <p id="hint" class="hint" aria-live="polite">请插入 USB 接收器，将鼠标底部开关拨到 2.4，然后点击上方按钮，在弹窗中选择接收器。</p>
+    <noscript>请在浏览器中启用 JavaScript 以读取电量。</noscript>
+  </div>
+</section>
+<section class="diagnostics box" aria-labelledby="diagTitle">
+  <div class="row">
+    <h2 class="section-name" id="diagTitle"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>连接诊断</h2>
+    <button id="copy" class="copy"><svg class="icon" aria-hidden="true"><use id="copyIcon" href="#i-copy"/></svg><span id="copyLabel" aria-live="polite">复制诊断</span></button>
+  </div>
+  <div class="steps">
+    <div class="step" id="browser"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg></div><div><b>浏览器</b><p>正在检查</p></div></div>
+    <div class="step" id="auth"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></div><div><b>接收器授权</b><p>等待选择</p></div></div>
+    <div class="step" id="query"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></div><div><b>电量读取</b><p>尚未读取</p></div></div>
+  </div>
+  <details id="details"><summary>查看诊断记录<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary><pre id="log" tabindex="0"></pre></details>
+</section>
+</main>
+<footer>
+  <span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>仅在本机读取，不上传设备数据</span>
+  <a href="https://github.com/Mathjk/Mathjk.github.io/blob/main/public/orochi/index.html" target="_blank" rel="noopener noreferrer">查看源码<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">使用帮助</h2><button id="dismiss" class="textbtn" aria-label="关闭帮助"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <h3>怎样查看电量？</h3>
+  <p>请用电脑上的 Edge 或 Chrome 打开本页。插入八岐大蛇 V2 的 USB 接收器，拨到 2.4 档，移动鼠标唤醒它。首次使用时点击连接，在浏览器弹窗中选择接收器并确认。</p>
+  <h3>选择框是空的？</h3>
+  <p>本页仅查找八岐大蛇 V2 的两种 2.4 GHz 接收器（1532:0094 和 1532:00E0），不测试蓝牙。可以重新插拔接收器再试。浏览器也可能隐藏了设备接口。</p>
+  <h3>已经授权，为什么读不到？</h3>
+  <p>请先唤醒鼠标，退出可能占用设备的雷云或其他电量工具，再试一次。若浏览器限制了鼠标的控制接口，网页无法读取。可以复制诊断记录用于排查，无需降低浏览器安全设置。</p>
+  <h3>会一直读取吗？</h3>
+  <p>不会。每次打开页面时，如果浏览器保留了授权，就尝试读取一次。也可以手动刷新。读完即关闭接口，电量只代表本次读数。可在浏览器的网站设置中撤销设备授权。</p>
+  <h3>诊断会记录什么？</h3>
+  <p>只在当前页面保留浏览器版本、接收器型号编号、接口信息和检测结果，不读取序列号、按键或指针轨迹。点击「复制诊断」才会写入剪贴板。</p>
+</dialog>
+<script>
+'use strict';
+// Orochi V2 receivers only. No pairing, settings, serial, or input reports.
+// Protocol references: battery-hub/battery-hub v2.1.4 src/main/hid/drivers/razer.js
+// and xzeldon/razer-battery-report v1.4.1 crates/razer-hid/src/{report,catalog}.rs.
+const $ = id => document.getElementById(id);
+const ids = [0x0094, 0x00e0];
+const filters = ids.map(productId => ({ vendorId: 0x1532, productId }));
+const target = d => d.vendorId === 0x1532 && ids.includes(d.productId);
+const hex = (x, n = 4) => x.toString(16).toUpperCase().padStart(n, '0');
+const now = () => new Date().toTimeString().slice(0, 8);
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const browser = navigator.userAgent.match(/Edg\/[\d.]+/) || navigator.userAgent.match(/(?:Chrome|Chromium|Firefox|Version)\/[\d.]+/);
+const welcome = $('hint').textContent;
+const logLines = ['Orochi V2 / WebHID 1.0 · ' + (browser?.[0] || '未知浏览器') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
+let devices = [];
+let running = false;
+let generation = 0;
+let copyTimer;
+let current = null;
+for (let i = 0; i < 20; i++) $('meter').append(document.createElement('span'));
+
+function log(text) {
+  logLines.push(now() + '  ' + text);
+  if (logLines.length > 100) logLines.splice(1, 1);
+  $('log').textContent = logLines.join('\n');
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function step(id, text, tone = '') {
+  $(id).dataset.tone = tone;
+  $(id).querySelector('p').textContent = text;
+}
+function state(status, message, tone = '') {
+  $('status').textContent = status;
+  $('status').dataset.tone = tone;
+  $('hint').textContent = message;
+  $('hint').classList.toggle('warn', tone === 'warn');
+}
+function action(text, icon, disabled = false) {
+  $('read').disabled = disabled;
+  $('read').setAttribute('aria-busy', String(running));
+  $('buttonIcon').setAttribute('href', '#i-' + icon);
+  $('action').textContent = text;
+  $('choose').hidden = !devices.length || running;
+}
+function showLevel(level) {
+  const available = level !== null;
+  const value = available ? (level === 0 ? '<1' : String(level)) : '';
+  $('percent').textContent = value;
+  const meter = $('meter');
+  meter.classList.toggle('low', available && level <= 20);
+  meter.setAttribute('role', available ? 'meter' : 'img');
+  meter.setAttribute('aria-label', available ? '剩余电量' : '尚未读到电量');
+  meter.setAttribute('aria-valuetext', available ? value + '%' : '尚未读取');
+  if (available) meter.setAttribute('aria-valuenow', level);
+  else meter.removeAttribute('aria-valuenow');
+  Array.from(meter.children).forEach((bar,i) => bar.classList.toggle('on', available && i < Math.max(1,Math.round(level/5))));
+}
+
+// The only command sent to hardware is GET_BATTERY, 0x07/0x80.
+// WebHID accepts report ID 0 separately from the 90-byte payload.
+function checksum(bytes) {
+  let result = 0;
+  for (let i = 2; i < 88; i++) result ^= bytes[i];
+  return result;
+}
+function batteryCommand() {
+  const data = new Uint8Array(90);
+  data.set([0, 0x1f, 0, 0, 0, 2, 7, 0x80]);
+  data[88] = checksum(data);
+  return data;
+}
+function parseLevel(view) {
+  let bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+  if (bytes.length === 91 && bytes[0] === 0) bytes = bytes.subarray(1);
+  if (bytes.length !== 90) return {kind:'invalid', info:'长度不符，收到 ' + view.byteLength + ' 字节'};
+  const status = bytes[0];
+  if (status === 0 || status === 1) return {kind:'busy', info:'接收器尚未就绪'};
+  if (bytes[2] || bytes[3] || bytes[4] || bytes[6] !== 7 || bytes[7] !== 0x80)
+    return {kind:'invalid', info:'返回指令与电量查询不匹配'};
+  if (checksum(bytes) !== bytes[88]) return {kind:'invalid', info:'返回数据校验失败'};
+  if (status === 4) return {kind:'asleep', info:'接收器未收到鼠标应答'};
+  if (status !== 2) return {kind:'refused', info:'设备响应状态 0x' + hex(status,2)};
+  if (bytes[5] < 2 || bytes[5] > 80) return {kind:'invalid', info:'电量字段长度无效'};
+  if (!bytes[9]) return {kind:'asleep', info:'读到空值，可能正在休眠'};
+  return {kind:'ok', level:Math.round(bytes[9] * 100 / 255)};
+}
+
+async function limited(promise, ms = 2200) {
+  let timer;
+  try {
+    return await Promise.race([promise,new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new DOMException('Timeout','TimeoutError')), ms);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+async function closeDevice(d) {
+  if (d?.opened) {
+    try { await limited(d.close(), 950); }
+    catch { log('接口未能正常关闭，可关闭标签页释放设备。'); }
+  }
+}
+function ensureActive(run) {
+  if (run !== generation) throw new DOMException('Disconnected','AbortError');
+}
+function describe(d) {
+  const collections = Array.from(d.collections || []);
+  const features = collections.flatMap(c => Array.from(c.featureReports || []));
+  const sizes = features.filter(f => f.reportId === 0).map(f =>
+    Math.ceil(Array.from(f.items || []).reduce((sum,item) => sum + item.reportCount * item.reportSize, 0) / 8));
+  const vendor = collections.some(c => c.usagePage >= 0xff00);
+  const mouse = collections.some(c => c.usagePage === 1 && c.usage === 2);
+  const score = sizes.includes(90) ? 4 : sizes.some(n => n > 90) ? 3 : vendor ? 2 : mouse ? 1 : 0;
+  const usages = collections.slice(0,10).map(c => hex(c.usagePage) + '/' + hex(c.usage)).join(',') || '未公开';
+  return {d, score, text:'1532:' + hex(d.productId) + ' 用途 ' + usages + ' · 报告 0 长度 ' + (sizes.join('/') || '未声明')};
+}
+function describeError(error, phase) {
+  const label = error?.name || 'Error';
+  const message = String(error?.message || '');
+  const size = message.match(/(\d{1,5})\s*>\s*(\d{1,5})/);
+  if (size) return {kind:'blocked',info:phase + ' · 报告过长 ' + size[1] + ' > ' + size[2]};
+  if (label === 'TimeoutError') return {kind:'timeout', info:phase + '超时'};
+  if (label === 'SecurityError' || label === 'NotAllowedError' || /protected|does not support feature|access denied/i.test(message))
+    return {kind:'blocked', info:phase + '受限 · ' + label};
+  return {kind:'io', info:phase + '失败 · ' + label};
+}
+
+async function probe(d, run) {
+  let phase = '打开接口';
+  current = d;
+  try {
+    if (!d.opened) {
+      const opening = d.open();
+      // Also release the handle if the platform finishes opening it after a timeout.
+      opening.then(() => { if (run !== generation || current !== d) void closeDevice(d); }, () => {});
+      await limited(opening);
+    }
+    ensureActive(run);
+    phase = '发送查询';
+    await limited(d.sendFeatureReport(0, batteryCommand()));
+    phase = '读取应答';
+    await delay(400);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      ensureActive(run);
+      const reply = parseLevel(await limited(d.receiveFeatureReport(0)));
+      if (reply.kind !== 'busy' || attempt === 2) return reply;
+      await delay(170);
+    }
+  } catch (e) { return describeError(e,phase); }
+  finally {
+    if (current === d) current = null;
+    await closeDevice(d);
+  }
+}
+
+const failures = {
+  asleep:['鼠标无应答','接收器没有返回有效电量。请移动鼠标唤醒它，确认开关在 2.4 档，再点「重新读取」。'],
+  busy:['设备忙','接收器仍在处理请求。请稍等片刻，唤醒鼠标后再试。'],
+  invalid:['应答无效','收到了数据，但未通过电量校验。请退出雷云或其他鼠标工具，重新读取。'],
+  refused:['设备拒绝查询','接收器没有接受电量查询。请退出其他鼠标工具再试，或复制诊断记录。'],
+  blocked:['接口受限','浏览器未开放所需的电量接口。请复制诊断记录以便排查，无需更改浏览器安全设置。'],
+  timeout:['读取超时','设备没有及时响应。请唤醒鼠标，重新插拔接收器后再试。'],
+  io:['通信失败','已授权，但无法完成电量查询。请唤醒鼠标、退出雷云后重试。若仍失败，可能是浏览器限制了接口。']
+};
+async function measure(run) {
+  step('auth','已授权','ok');
+  step('query','查询中','busy');
+  state('读取中','请保持鼠标唤醒。读取完成后会自动释放接口。','busy');
+  action('正在读取电量','refresh',true);
+  const channels = devices.map(describe).sort((a,b) => b.score - a.score);
+  log('已授权 ' + channels.length + ' 个 HID 接口。只查询本次电量。');
+  const reasons = new Set();
+  for (const [i,channel] of channels.entries()) {
+    ensureActive(run);
+    log('接口 ' + (i+1) + ' · ' + channel.text);
+    const answer = await probe(channel.d,run);
+    ensureActive(run);
+    if (answer.kind === 'ok') {
+      const level = answer.level, value = level ? level + '%' : '小于 1%';
+      log('电量应答校验通过 · ' + value);
+      showLevel(level);
+      step('query','已读取 ' + value,'ok');
+      state(level <= 20 ? '电量偏低' : '读取成功','本次电量为 ' + value + '，读取时间 ' + now() + '。' +
+        (level <= 20 ? '建议准备备用电池。' : '需要新读数时，点击刷新即可。'),level <= 20 ? 'warn' : 'ok');
+      return true;
+    }
+    log(answer.info);
+    reasons.add(answer.kind);
+    if (answer.kind === 'asleep') break;
+  }
+  const reason = Object.keys(failures).find(k => reasons.has(k)) || 'io';
+  const [label,tip] = failures[reason];
+  step('query',label,'warn');
+  state('未读到',tip,'warn');
+  log('检测结束 · ' + label);
+  return false;
+}
+
+async function start(select = false, restore = false) {
+  if (running) return;
+  const run = ++generation;
+  let success = false;
+  running = true;
+  showLevel(null);
+  step('query','尚未读取');
+  try {
+    if (select) {
+      log('请求选择 2.4 GHz 接收器。');
+      action('等待浏览器授权','refresh',true);
+      state('等待授权','请在浏览器弹窗中选择八岐大蛇 V2 接收器，然后确认连接。','busy');
+      step('auth','等待授权','busy');
+      const selected = await navigator.hid.requestDevice({filters});
+      ensureActive(run);
+      devices = selected.filter(target);
+    } else if (restore) {
+      const remembered = await limited(navigator.hid.getDevices());
+      ensureActive(run);
+      devices = remembered.filter(target);
+      if (new Set(devices.map(d => d.productId)).size > 1) {
+        log('有多种已授权接收器，请手动选择一个。');
+        devices = [];
+      }
+    }
+    if (!devices.length) {
+      step('auth',select ? '未选择设备' : '等待选择');
+      if (select) {
+        log('没有返回接收器。可能取消了选择，或列表为空。');
+        state('未连接','未选择接收器。若列表为空，请检查 2.4 档和 USB 接收器。浏览器也可能没有开放接口。');
+      } else {
+        log('未自动连接。请点击连接并选择接收器。');
+        state('未连接',welcome);
+      }
+      return;
+    }
+    if (restore) log('发现已授权接收器，尝试读取一次。');
+    success = await measure(run);
+  } catch (e) {
+    if (generation !== run) return;
+    log((restore ? '检查已有授权' : '设备访问') + ' · ' + (e.name || 'Error'));
+    devices = [];
+    step('auth','未获授权','warn');
+    state('未连接',restore ? '未能恢复设备授权。请点击连接，手动选择接收器。' :
+      '浏览器未授予设备访问权限。请使用桌面版 Edge 或 Chrome 直接打开本页并选择接收器。','warn');
+  } finally {
+    if (generation === run) {
+      running = false;
+      if (!devices.length) action('连接鼠标并读取电量','plug');
+      else action(success ? '刷新电量' : '重新读取','refresh');
+    }
+  }
+}
+function resetConnection() {
+  generation++;
+  running = false;
+  devices = [];
+  const opened = current;
+  current = null;
+  if (opened) void closeDevice(opened);
+  showLevel(null);
+  state('已断开','接收器已断开。请插入接收器后重新连接。');
+  step('auth','设备已断开');
+  step('query','尚未读取');
+  action('连接鼠标并读取电量','plug');
+  log('接收器已断开。');
+}
+$('read').addEventListener('click',() => start(devices.length === 0));
+$('choose').addEventListener('click',() => start(true));
+$('help').addEventListener('click',() => $('guide').showModal());
+$('dismiss').addEventListener('click',() => $('guide').close());
+$('guide').addEventListener('click',e => {
+  if (e.target === $('guide') && !e.target.matches(':hover')) $('guide').close();
+});
+$('copy').addEventListener('click',async () => {
+  clearTimeout(copyTimer);
+  try {
+    await navigator.clipboard.writeText(logLines.join('\n'));
+    $('copyLabel').textContent = '已复制';
+    $('copyIcon').setAttribute('href','#i-check');
+  } catch {
+    $('details').open = true;
+    const range = document.createRange();
+    range.selectNodeContents($('log'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copyLabel').textContent = '请手动复制';
+    $('log').focus();
+  }
+  copyTimer = setTimeout(() => {
+    $('copyLabel').textContent = '复制诊断';
+    $('copyIcon').setAttribute('href','#i-copy');
+  },2600);
+});
+function init() {
+  showLevel(null);
+  if (!isSecureContext || !navigator.hid?.requestDevice) {
+    const message = isSecureContext ? '请在电脑上使用新版 Edge 或 Chrome 打开此页，当前浏览器没有提供 WebHID。' : '请通过 HTTPS 地址打开此页，浏览器只在安全环境下提供 WebHID。';
+    state('不可用',message,'warn');
+    step('browser',isSecureContext ? '缺少 WebHID' : '非安全页面','warn');
+    action('当前环境无法读取','plug',true);
+    log(message);
+    return;
+  }
+  step('browser','WebHID 可用','ok');
+  log('浏览器提供 WebHID。检测目标 1532:0094 / 1532:00E0。');
+  navigator.hid.addEventListener('disconnect',e => {
+    if (devices.includes(e.device)) resetConnection();
+  });
+  window.addEventListener('pagehide',() => {
+    ++generation;
+    running = false;
+    const d = current;
+    current = null;
+    if (d) void closeDevice(d);
+  });
+  window.addEventListener('pageshow',e => { if (e.persisted) void start(false,true); });
+  void start(false,true);
+}
+init();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f8f7f8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bfZ7sfkJhMG0mWXTlgFMHxn5RdG9dEb5TfUUZ/wbKkg='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-EQSFTBoY0epNrf3XXIeSaw306kMzuOhJyMRKr6Jj8Vo='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>八岐大蛇 V2 · 鼠标电量检测</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%2329252d'/%3E%3Cg fill='none' stroke='%23ffb5cb' stroke-width='3.3'%3E%3Crect x='13' y='8' rx='11' width='22' height='32'/%3E%3Cpath d='M24 15v7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -152,6 +152,30 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 }
 @media(max-width:380px){.content,.diagnostics{padding-left:15px;padding-right:15px}h1{font-size:22px}.textbtn{font-size:13px}.row{gap:6px}.secondary{padding:0 10px}.primary{font-size:14px;gap:6px}.serial{right:10px}.label{left:10px}footer{gap:6px;padding:0}footer span{gap:3px}}
 @media(max-width:720px){.modes{margin-top:14px}.modes button{font-size:13px;gap:4px}}
+.setup{margin-top:20px;padding:0 28px;border-radius:20px;line-height:1.65}
+.setup summary{font-weight:620;color:var(--ink);font-size:16px;padding:19px 0;gap:10px}
+.setup summary span{flex:1}
+.setup summary .icon:first-child{width:21px;height:21px;color:#a03c65;transform:none}
+.setup-content{border-top:1px solid var(--line);padding:16px 0 21px;font-size:14px;color:#605764}
+.setup-content p{margin-bottom:12px}
+.install-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.install-actions a,.install-actions button{height:40px;border-radius:10px;padding:0 15px;font-size:14px;font-weight:580}
+.install-actions .download{background:var(--ink);color:white;display:inline-flex;align-items:center;gap:8px}
+.install-actions .download:hover{background:#463a48}
+.setup-content pre{margin:8px 0 13px;padding:12px 14px}
+.setup-content a:not(.download){color:#923359;text-decoration:underline;text-underline-offset:3px}
+.setup-content .small{font-size:13px;color:#6e6871;margin:0}
+.setup-content details{margin-top:12px}
+.setup-content summary{font-weight:500;font-size:14px;color:#823854;padding:12px 0 0}
+.setup-content details[open] summary{margin-bottom:9px}
+.setup-content code{font:13px var(--mono);overflow-wrap:anywhere}
+.modes button{white-space:nowrap}
+@media(max-width:720px){
+  .setup{margin-top:16px;padding:0 20px}.setup summary{font-size:15px}.setup-content details summary{font-size:13px}
+  .install-actions{gap:9px}.install-actions a,.install-actions button{padding:0 12px;font-size:13px}
+  .modes button{font-size:12px;gap:4px;padding:8px 3px}.modes button .icon{width:15px;height:15px}
+}
+@media(max-width:390px){.modes button .icon{display:none}.install-actions .icon{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -159,6 +183,8 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
   <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5.25" y="2" width="13.5" height="20" rx="6.75"/><path d="M12 6v4"/></symbol>
+  <symbol id="i-portal" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17.5V21m-5-13 3 3-3 3m6 0h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="M6 7 17.5 17 12 22V2l5.5 5L6 17"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.1.8-1.7 1.1-1.7 2.2M12 17h.01"/></symbol>
   <symbol id="i-plug" viewBox="0 0 24 24"><path d="m14 7 4-4m-1 7 4-4M10 5l9 9M11 6l-5 5a5 5 0 0 0 7 7l5-5M6 18l-4 4"/></symbol>
@@ -176,7 +202,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
 </svg>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.2</span></div>
+  <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></span>鼠标电量检测<span class="tag">v1.3</span></div>
   <button class="textbtn" id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>使用帮助</button>
 </header>
 <main>
@@ -339,6 +365,7 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
     <div class="modes" role="group" aria-label="选择连接方式">
       <button id="usbMode" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>2.4G 接收器</button>
       <button id="btMode" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bt"/></svg>蓝牙</button>
+      <button id="uosMode" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-portal"/></svg>统信 UOS</button>
     </div>
     <div class="readout">
       <div class="level" aria-hidden="true"><span id="percent"></span><span class="unit">%</span><small>剩余电量</small></div>
@@ -352,13 +379,34 @@ dialog .textbtn{padding:6px;border-radius:8px;background:#f5f4f7}
     <noscript>请在浏览器中启用 JavaScript 以读取电量。</noscript>
   </div>
 </section>
+<details class="setup box" id="uosSetup" hidden>
+  <summary><svg class="icon" aria-hidden="true"><use href="#i-portal"/></svg><span id="setupTitle">首次使用 · 配置统信助手</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+  <div class="setup-content">
+    <p>适用于统信 UOS V20（x86_64）和八岐大蛇 V2 的 2.4G 接收器（1532:0094）。助手复用系统 Python 3，读取一次就退出。</p>
+    <div class="install-actions">
+      <a class="download" href="./orochi-uos.py" download="orochi-uos.py"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载配置脚本</a>
+      <button class="copy" id="copyInstall"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="installLabel" aria-live="polite">复制安装命令</span></button>
+    </div>
+    <p>把脚本保存到系统默认「下载」文件夹，再复制下方命令到终端执行。命令先校验文件，再以当前用户安装。</p>
+    <pre id="installCommand" tabindex="0">(cd "$(xdg-user-dir DOWNLOAD)" &amp;&amp; echo '7c0e01af38aa6201c434d14ae8ca4ece0fcd20f9a19d21b49a123b9fe78f6ba4  orochi-uos.py' | sha256sum -c - &amp;&amp; python3 -I ./orochi-uos.py --install)</pre>
+    <p>完成后点击桌面「八岐大蛇电量」，或用本页的读取按钮。浏览器询问时选择打开本机助手。若提示设备权限不足，请拔插一次接收器。</p>
+    <p class="small">脚本会创建桌面图标、注册网页唤起方式，并在配置设备权限时请求管理员密码。规则仅适用于该型号接收器的 00 接口，允许本机当前桌面用户访问。<a href="https://github.com/Mathjk/Mathjk.github.io/blob/main/public/orochi/orochi-uos.py" target="_blank" rel="noopener noreferrer">检查脚本源码</a></p>
+    <details><summary>其他下载位置、排查和卸载<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <p>如果脚本在其他文件夹，请在该文件夹打开终端，运行 <code>python3 -I ./orochi-uos.py --install</code>。已由管理员配置过权限时，可用 <code>--user-only</code> 替换 <code>--install</code>。</p>
+      <p>检查本机读取是否正常</p>
+      <pre>python3 -I "$HOME/.local/share/mathjk-orochi/assistant.py" --check</pre>
+      <p>卸载本机助手、快捷方式和本工具添加的权限规则</p>
+      <pre>python3 -I "$HOME/.local/share/mathjk-orochi/assistant.py" --uninstall</pre>
+    </details>
+  </div>
+</details>
 <section class="diagnostics box" aria-labelledby="diagTitle">
   <div class="row">
     <h2 class="section-name" id="diagTitle"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>连接诊断</h2>
     <button id="copy" class="copy"><svg class="icon" aria-hidden="true"><use id="copyIcon" href="#i-copy"/></svg><span id="copyLabel" aria-live="polite">复制诊断</span></button>
   </div>
   <div class="steps">
-    <div class="step" id="browser"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg></div><div><b>浏览器</b><p>正在检查</p></div></div>
+    <div class="step" id="browser"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg></div><div><b id="browserLabel">浏览器</b><p>正在检查</p></div></div>
     <div class="step" id="auth"><div class="chip"><svg class="icon" aria-hidden="true"><use id="authIcon" href="#i-plug"/></svg></div><div><b id="authLabel">接收器授权</b><p>等待选择</p></div></div>
     <div class="step" id="query"><div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></div><div><b>电量读取</b><p>尚未读取</p></div></div>
   </div>
@@ -397,6 +445,8 @@ done
 </div>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="row"><h2 id="guideTitle">使用帮助</h2><button id="dismiss" class="textbtn" aria-label="关闭帮助"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <h3>统信电脑上怎样使用？</h3>
+  <p>选择「统信 UOS」，按页面说明配置一次。以后在桌面点击「八岐大蛇电量」就能打开此页显示本次读数。网页按钮也能唤起助手，结果会在系统默认浏览器打开。读数经网址的 # 片段传递，页面收到后会清除它。此模式需要网络加载页面。</p>
   <h3>怎样查看电量？</h3>
   <p>请用电脑上的 Edge 或 Chrome 打开本页。插入八岐大蛇 V2 的 USB 接收器，拨到 2.4 档，移动鼠标唤醒它。首次使用时点击连接，在浏览器弹窗中选择接收器并确认。</p>
   <h3>接收器列表是空的？</h3>
@@ -407,9 +457,9 @@ done
   <p>先将鼠标底部开关拨到蓝牙标志。首次配对时同时按住两个侧键和滚轮下方的 DPI 键约 3 秒，在系统蓝牙设置中选择 Razer Orochi V2。回到本页，选「蓝牙」，再点击读取并选择鼠标。测试期间不需要拔掉 USB 接收器。</p>
   <p>蓝牙模式只读标准电池服务，部分系统或浏览器无法访问。如果页面没有提供 Web Bluetooth，可在系统蓝牙设置中查看已连接鼠标是否显示电量。</p>
   <h3>会一直读取吗？</h3>
-  <p>不会。打开页面时，已授权的 2.4G 接收器会尝试读取一次。蓝牙只在你点读取按钮时连接。两种方式都会在读完后释放网页连接。可在浏览器的网站设置中撤销授权。</p>
+  <p>不会。网页直连模式下，已授权的 2.4G 接收器会在打开页面时尝试读取一次。蓝牙和统信助手由你点击触发，读取后释放连接。可在浏览器的网站设置中撤销设备授权。</p>
   <h3>诊断会记录什么？</h3>
-  <p>只在当前页面保留系统类型、浏览器版本、接收器型号编号、接口信息和检测结果，不记录蓝牙地址、序列号、按键或指针轨迹。只有点击复制按钮时，才会把对应内容写入剪贴板。</p>
+  <p>当前页面保留系统类型、浏览器版本、接收器型号编号、接口信息和检测结果，不记录蓝牙地址、序列号、按键或指针轨迹。浏览器可记住是否用过统信助手，不保存电量。只有点击复制按钮时，才会把对应内容写入剪贴板。</p>
 </dialog>
 <script>
 'use strict';
@@ -431,7 +481,7 @@ const engine = Number(navigator.userAgentData?.brands?.find(b => b.brand === 'Ch
   navigator.userAgent.match(/(?:Chrome|Chromium)\/(\d+)/)?.[1] || 0);
 const oldWindows = platform === 'Windows' && engine > 0 && engine < 117;
 const upgradeHint = '当前浏览器使用旧版内核，请用最新版桌面 Edge 或 Chrome 直接打开本页重试。';
-const logLines = ['Orochi V2 / 1.2 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
+const logLines = ['Orochi V2 / 1.3 · ' + platform + ' · ' + (browser?.[0] || '未知浏览器') +
   (engine ? ' · Chromium ' + engine : '') + ' · ' + (isSecureContext ? '安全上下文' : '非安全上下文')];
 let transport = 'usb';
 let bluetoothMouse = null;
@@ -464,8 +514,8 @@ function action(text, icon, disabled = false) {
   $('read').setAttribute('aria-busy', String(running));
   $('buttonIcon').setAttribute('href', '#i-' + icon);
   $('action').textContent = text;
-  $('choose').hidden = running || (transport === 'usb' ? !devices.length : !bluetoothMouse);
-  $('usbMode').disabled = $('btMode').disabled = running;
+  $('choose').hidden = running || transport === 'uos' || (transport === 'usb' ? !devices.length : !bluetoothMouse);
+  $('usbMode').disabled = $('btMode').disabled = $('uosMode').disabled = running;
 }
 function showLevel(level, belowOne = false) {
   const available = level !== null;
@@ -637,7 +687,7 @@ async function measure(run) {
     return false;
   }
   if (!counts.sent && !reasons.has('blocked') && !reasons.has('timeout')) {
-    state('未读到','接口已打开，但查询没能发出。可以退出其他鼠标工具后重试，或切换到蓝牙测试。','warn');
+    state('未读到',platform === 'Linux' ? '接口已打开，但浏览器未能发送查询。使用统信电脑时，请选择「统信 UOS」通过本机助手读取。' : '接口已打开，但查询没能发出。可以退出其他鼠标工具后重试，或切换到蓝牙测试。','warn');
     step('query','查询发送失败','warn');
     return false;
   }
@@ -816,12 +866,168 @@ async function readBluetooth(select) {
     }
   }
 }
+// UOS launches one fixed local action on a user click. The desktop reader
+// returns a short-lived snapshot in the URL fragment, never a query argument.
+// Data from a fragment is display-only: no URLs, commands or HTML are accepted.
+const uosErrors = new Map([
+  ['missing', ['未找到接收器','请插好八岐大蛇 V2 的 2.4G 接收器（1532:0094），然后重新读取。']],
+  ['multiple', ['多个接收器','请只保留要查询的那只八岐大蛇 V2 接收器。']],
+  ['permission', ['权限不足','如刚完成配置，请先拔插一次接收器；若仍失败，请检查下方的设备权限配置。']],
+  ['sleep', ['鼠标无应答','请确认开关在 2.4 档，移动鼠标唤醒后重新读取。']],
+  ['busy', ['设备忙','请稍等片刻，移动鼠标后再试。']],
+  ['invalid', ['应答无效','电量应答未通过校验，请退出同时使用接收器的工具后重试。']],
+  ['io', ['通信失败','请重新插拔接收器，唤醒鼠标后重试。']],
+  ['unsupported', ['系统不符','本机助手支持 x86_64 架构的统信桌面系统。']]
+]);
+let pendingRead = null;
+function hasUsedUos() {
+  try { return localStorage.getItem('orochi.uos.v1') === '1'; }
+  catch { return false; }
+}
+function clearUosWait() {
+  if (!pendingRead) return;
+  clearTimeout(pendingRead.timer);
+  pendingRead.channel?.close();
+  pendingRead = null;
+}
+function parseSnapshot(hash) {
+  const m = /^#uos1\/([1-9][0-9]{9})\/([0-9]{1,3}|[a-z]{1,12})\/(desktop|[a-f0-9]{32})$/.exec(hash);
+  if (!m) return null;
+  const time = Number(m[1]) * 1000;
+  if (Date.now() - time > 120000 || time - Date.now() > 10000) return null;
+  const raw = Number(m[2]);
+  if (!uosErrors.has(m[2]) && !(raw >= 1 && raw <= 255 && String(raw) === m[2])) return null;
+  return {time, value:m[2], token:m[3]};
+}
+function renderSnapshot(result) {
+  clearUosWait();
+  try { localStorage.setItem('orochi.uos.v1','1'); } catch {}
+  $('setupTitle').textContent = '统信助手 · 配置与卸载';
+  $('uosSetup').open = result.value === 'permission';
+  step('browser','已返回结果','ok');
+  const error = uosErrors.get(result.value);
+  if (error) {
+    showLevel(null);
+    step('auth',error[0],'warn');
+    step('query','未读到','warn');
+    state('未读到',error[1],'warn');
+    log('本机助手 · ' + error[0]);
+    action('重新读取','refresh');
+    return;
+  }
+  const level = Math.round(Number(result.value) * 1000 / 255) / 10;
+  const when = new Date(result.time).toTimeString().slice(0,8);
+  showLevel(level);
+  step('auth','已连接','ok');
+  step('query','已读取 ' + level + '%','ok');
+  state(level <= 20 ? '电量偏低' : '读取成功','统信助手于 ' + when + ' 读取了本次电量，已释放设备。' +
+        (level <= 20 ? '建议准备备用电池。' : '需要新读数时，请点刷新。'),level <= 20 ? 'warn' : 'ok');
+  log('本机助手 · ' + when + ' · 1532:0094 · ' + level + '%');
+  action('刷新电量','refresh');
+}
+function openUosMode() {
+  const known = hasUsedUos();
+  $('uosSetup').open = !known;
+  $('setupTitle').textContent = known ? '统信助手 · 配置与卸载' : '首次使用 · 配置统信助手';
+  step('browser',known ? '等待唤起' : '等待配置');
+  step('auth','尚未查询');
+  step('query','尚未读取');
+  state(known ? '待查询' : '待配置',known ?
+    '将鼠标拨到 2.4 档，点击上方按钮并允许浏览器打开「八岐大蛇电量」。' :
+    '首次使用请按下方说明配置。已配置的电脑可以直接点击上方按钮。');
+  action('用统信助手读取电量','portal');
+  log('统信助手模式 · 仅在你点击后发起本机读取。');
+}
+function requestUos() {
+  if (transport !== 'uos' || pendingRead) return;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => hex(b,2).toLowerCase()).join('');
+  const item = {id, channel:null, timer:null};
+  pendingRead = item;
+  // A second tab can send its result back to this initiating tab. If the
+  // default browser is different, the new tab independently shows the reading.
+  try {
+    item.channel = new BroadcastChannel('orochi-' + id);
+    item.channel.onmessage = e => {
+      if (pendingRead !== item || transport !== 'uos' || typeof e.data !== 'string') return;
+      const answer = parseSnapshot(e.data);
+      if (answer?.token === id) renderSnapshot(answer);
+    };
+  } catch {}
+  item.timer = setTimeout(() => {
+    if (pendingRead !== item) return;
+    clearUosWait();
+    step('browser','未收到返回','warn');
+    step('query','尚未读取');
+    state('等待结果','请查看默认浏览器打开的结果页。没有弹窗时，可使用桌面「八岐大蛇电量」，或按下方说明配置。','warn');
+    action('重新唤起助手','portal');
+    $('uosSetup').open = true;
+    log('本页没有收到助手回传。若使用其他默认浏览器，请查看新页面。');
+  },20000);
+  showLevel(null);
+  step('browser','等待唤起','busy');
+  step('auth','等待助手');
+  step('query','尚未读取');
+  state('等待结果','请允许浏览器打开「八岐大蛇电量」。读取结果将显示在系统默认浏览器。','busy');
+  action('正在唤起助手','portal',true);
+  log('已请求本机助手读取一次。');
+  try { window.location.href = 'mathjk-orochi://read/' + id; }
+  catch {
+    clearUosWait();
+    state('未打开','请使用桌面快捷方式，或在下方重新配置统信助手。','warn');
+    step('browser','无法唤起','warn');
+    $('uosSetup').open = true;
+    action('重新唤起助手','portal');
+  }
+}
+function receiveSnapshot() {
+  const hash = location.hash;
+  if (!hash.startsWith('#uos1/')) return false;
+  try { history.replaceState(null,'',location.pathname + location.search); } catch {}
+  if (running) resetConnection();
+  switchMode('uos');
+  const result = parseSnapshot(hash);
+  if (!result) {
+    state('读数无效','此读数已过期或格式无效，请点击按钮重新读取。','warn');
+    log('忽略过期或格式无效的读数。');
+    return true;
+  }
+  renderSnapshot(result);
+  if (result.token !== 'desktop') {
+    try {
+      const sender = new BroadcastChannel('orochi-' + result.token);
+      sender.postMessage(hash);
+      setTimeout(() => sender.close(), 800);
+    } catch {}
+  }
+  return true;
+}
+$('copyInstall').addEventListener('click',async () => {
+  const field = $('installCommand');
+  try {
+    await navigator.clipboard.writeText(field.textContent);
+    $('installLabel').textContent = '已复制';
+  } catch {
+    field.focus();
+    const range = document.createRange();
+    range.selectNodeContents(field);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('installLabel').textContent = '已选中，请手动复制';
+  }
+  setTimeout(() => { $('installLabel').textContent = '复制安装命令'; },2600);
+});
 function switchMode(next, restore = false) {
   if (running) return;
+  clearUosWait();
   $('linuxCheck').hidden = true;
   transport = next;
   const ble = next === 'bt';
-  $('usbMode').setAttribute('aria-pressed',String(!ble));
+  const uos = next === 'uos';
+  $('uosSetup').hidden = !uos;
+  $('uosMode').setAttribute('aria-pressed',String(uos));
+  $('browserLabel').textContent = uos ? '本机助手' : '浏览器';
+  $('usbMode').setAttribute('aria-pressed',String(next === 'usb'));
   $('btMode').setAttribute('aria-pressed',String(ble));
   $('authIcon').setAttribute('href',ble ? '#i-bt' : '#i-plug');
   $('authLabel').textContent = ble ? '蓝牙授权' : '接收器授权';
@@ -829,6 +1035,11 @@ function switchMode(next, restore = false) {
   step('auth','等待选择');
   step('query','尚未读取');
   showLevel(null);
+  if (uos) {
+    $('authLabel').textContent = '接收器';
+    openUosMode();
+    return;
+  }
   const api = ble ? 'Web Bluetooth' : 'WebHID';
   log('连接方式 · ' + (ble ? '蓝牙' : '2.4G 接收器') + ' / ' + api);
   if (!isSecureContext || !(ble ? navigator.bluetooth?.requestDevice : navigator.hid?.requestDevice)) {
@@ -861,7 +1072,12 @@ function switchMode(next, restore = false) {
 }
 $('usbMode').addEventListener('click',() => { if (transport !== 'usb') switchMode('usb'); });
 $('btMode').addEventListener('click',() => { if (transport !== 'bt') switchMode('bt'); });
-$('read').addEventListener('click',() => transport === 'bt' ? readBluetooth(!bluetoothMouse) : start(!devices.length));
+$('uosMode').addEventListener('click',() => { if (transport !== 'uos') switchMode('uos'); });
+$('read').addEventListener('click',() => {
+  if (transport === 'uos') requestUos();
+  else if (transport === 'bt') void readBluetooth(!bluetoothMouse);
+  else void start(!devices.length);
+});
 $('choose').addEventListener('click',() => transport === 'bt' ? readBluetooth(true) : start(true));
 $('help').addEventListener('click',() => $('guide').showModal());
 $('dismiss').addEventListener('click',() => $('guide').close());
@@ -915,6 +1131,7 @@ function init() {
     else devices = [];
   });
   window.addEventListener('pagehide',() => {
+    clearUosWait();
     ++generation;
     running = false;
     const d = current;
@@ -923,7 +1140,10 @@ function init() {
     releaseBluetooth(gatt);
   });
   window.addEventListener('pageshow',e => { if (e.persisted) switchMode(transport,true); });
-  switchMode('usb',true);
+  window.addEventListener('hashchange',receiveSnapshot);
+  if (receiveSnapshot()) return;
+  const uos = new URLSearchParams(location.search).get('uos') === '1' || (platform === 'Linux' && hasUsedUos());
+  switchMode(uos ? 'uos' : 'usb',true);
 }
 init();
 </script>
